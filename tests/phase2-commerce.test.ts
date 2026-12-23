@@ -176,7 +176,7 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     // Rejects without bypass
     await expect(
       placeOrder(vegUser, { confirmation_id: preview1.confirmation_id })
-    ).rejects.toThrow("EXCEEDS_USER_BUDGET");
+    ).rejects.toThrow(/EXCEEDS_USER_BUDGET/);
 
     // 2. Cart changed after preview invalidates confirmation_id
     await addToCart(vegUser, { dish_id: safeVegDishId, quantity: 1 });
@@ -186,21 +186,43 @@ describe("Phase 2: Commerce API & Guardrails", () => {
       })
     ).rejects.toThrow("CART_CHANGED_AFTER_PREVIEW");
 
-    // 3. Above 2000 requires confirm_high_value: true (and confirm_high_value cannot override budget)
-    await addToCart(vegUser, { dish_id: expensiveVegDishId, quantity: 15, replace_cart: true });
+    // 3. Above 2000 requires confirm_high_value: true (and request_budget cannot raise user.budget)
+    await addToCart(vegUser, {
+      dish_id: expensiveVegDishId,
+      quantity: 15,
+      replace_cart: true,
+      request_budget: 10000,
+    });
     const previewHigh = await previewOrder(vegUser);
     expect(previewHigh.total_amount).toBeGreaterThan(2000);
     expect(previewHigh.requires_extra_confirmation).toBe(true);
+    expect(previewHigh.exceeds_budget).toBe(true);
+    expect(previewHigh.effective_budget).toBe(500);
 
-    // vegUser budget is 500, so even with confirm_high_value: true it must reject
+    // vegUser budget is 500, so even with confirm_high_value: true and request_budget: 10000 it must reject
     await expect(
       placeOrder(vegUser, {
         confirmation_id: previewHigh.confirmation_id,
         confirm_high_value: true,
       })
-    ).rejects.toThrow("EXCEEDS_USER_BUDGET");
+    ).rejects.toThrow(/EXCEEDS_USER_BUDGET/);
 
-    // With a higher request_budget (e.g. 10000), >2000 still requires confirm_high_value: true
+    // Raising profile budget to 10000 allows >2000 check to be tested
+    await db.update(users).set({ budget: 10000 }).where(eq(users.id, vegUser.id));
+    vegUser.budget = 10000;
+
+    // request_budget lower than user.budget tightens the limit
+    await addToCart(vegUser, {
+      dish_id: expensiveVegDishId,
+      quantity: 15,
+      replace_cart: true,
+      request_budget: 100,
+    });
+    const tightenedPreview = await previewOrder(vegUser);
+    expect(tightenedPreview.effective_budget).toBe(100);
+    expect(tightenedPreview.exceeds_budget).toBe(true);
+
+    // Clear request_budget by raising it to 10000 (effective = min(10000, 10000) = 10000)
     await addToCart(vegUser, {
       dish_id: expensiveVegDishId,
       quantity: 15,

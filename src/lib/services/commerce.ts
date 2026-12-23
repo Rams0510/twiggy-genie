@@ -342,7 +342,10 @@ export async function viewCart(user: AuthUser) {
   }));
 
   const totalAmount = items.reduce((sum, i) => sum + i.line_total, 0);
-  const effectiveBudget = cart.requestBudget ?? user.budget;
+  const effectiveBudget =
+    cart.requestBudget !== null && cart.requestBudget !== undefined
+      ? Math.min(user.budget, cart.requestBudget)
+      : user.budget;
 
   return {
     restaurant: restaurant
@@ -526,9 +529,14 @@ export async function placeOrder(user: AuthUser, rawInput: unknown) {
     totalAmount += r.dish.price * r.quantity;
   }
 
-  const effectiveBudget = cart.requestBudget ?? user.budget;
+  const effectiveBudget =
+    cart.requestBudget !== null && cart.requestBudget !== undefined
+      ? Math.min(user.budget, cart.requestBudget)
+      : user.budget;
   if (totalAmount > effectiveBudget) {
-    throw new Error("EXCEEDS_USER_BUDGET");
+    throw new Error(
+      `EXCEEDS_USER_BUDGET: Total ₹${totalAmount} exceeds your effective budget of ₹${effectiveBudget}. Please update your profile budget to proceed.`
+    );
   }
   if (totalAmount > HIGH_VALUE_THRESHOLD && !input.confirm_high_value) {
     throw new Error("REQUIRES_HIGH_VALUE_CONFIRMATION");
