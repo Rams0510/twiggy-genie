@@ -189,6 +189,7 @@ export const AddToCartSchema = z.object({
   dish_id: z.string().min(1),
   quantity: z.number().int().min(1).max(50).default(1),
   replace_cart: z.boolean().default(false),
+  request_budget: z.number().int().positive().optional(),
 });
 
 export async function addToCart(user: AuthUser, rawInput: unknown) {
@@ -233,7 +234,11 @@ export async function addToCart(user: AuthUser, rawInput: unknown) {
   if (!cart) {
     [cart] = await db
       .insert(carts)
-      .values({ userId: user.id, restaurantId: restaurant.id })
+      .values({
+        userId: user.id,
+        restaurantId: restaurant.id,
+        requestBudget: input.request_budget ?? null,
+      })
       .returning();
   } else if (cart.restaurantId && cart.restaurantId !== restaurant.id) {
     if (!input.replace_cart) {
@@ -242,13 +247,30 @@ export async function addToCart(user: AuthUser, rawInput: unknown) {
     await db.delete(cartItems).where(eq(cartItems.cartId, cart.id));
     [cart] = await db
       .update(carts)
-      .set({ restaurantId: restaurant.id, updatedAt: new Date() })
+      .set({
+        restaurantId: restaurant.id,
+        requestBudget:
+          input.request_budget !== undefined
+            ? input.request_budget
+            : cart.requestBudget,
+        updatedAt: new Date(),
+      })
       .where(eq(carts.id, cart.id))
       .returning();
-  } else if (!cart.restaurantId) {
+  } else if (!cart.restaurantId || input.request_budget !== undefined || input.replace_cart) {
+    if (input.replace_cart) {
+      await db.delete(cartItems).where(eq(cartItems.cartId, cart.id));
+    }
     [cart] = await db
       .update(carts)
-      .set({ restaurantId: restaurant.id, updatedAt: new Date() })
+      .set({
+        restaurantId: restaurant.id,
+        requestBudget:
+          input.request_budget !== undefined
+            ? input.request_budget
+            : cart.requestBudget,
+        updatedAt: new Date(),
+      })
       .where(eq(carts.id, cart.id))
       .returning();
   }
@@ -320,6 +342,7 @@ export async function viewCart(user: AuthUser) {
   }));
 
   const totalAmount = items.reduce((sum, i) => sum + i.line_total, 0);
+  const effectiveBudget = cart.requestBudget ?? user.budget;
 
   return {
     restaurant: restaurant
@@ -332,7 +355,9 @@ export async function viewCart(user: AuthUser) {
     items,
     total_amount: totalAmount,
     user_budget: user.budget,
-    exceeds_budget: totalAmount > user.budget,
+    request_budget: cart.requestBudget,
+    effective_budget: effectiveBudget,
+    exceeds_budget: totalAmount > effectiveBudget,
     requires_extra_confirmation: totalAmount > HIGH_VALUE_THRESHOLD,
   };
 }
@@ -416,8 +441,10 @@ export async function previewOrder(user: AuthUser) {
     total_amount: cartView.total_amount,
     delivery_address: user.address,
     eta_minutes: etaMinutes,
-    user_budget: user.budget,
-    exceeds_budget: cartView.total_amount > user.budget,
+    user_budget: cartView.user_budget,
+    request_budget: cartView.request_budget,
+    effective_budget: cartView.effective_budget,
+    exceeds_budget: cartView.exceeds_budget,
     requires_extra_confirmation: requiresExtraConfirmation,
   };
 }
@@ -425,7 +452,6 @@ export async function previewOrder(user: AuthUser) {
 export const PlaceOrderSchema = z.object({
   confirmation_id: z.string().uuid(),
   confirm_high_value: z.boolean().default(false),
-  confirm_over_budget: z.boolean().default(false),
 });
 
 export async function placeOrder(user: AuthUser, rawInput: unknown) {
@@ -500,15 +526,12 @@ export async function placeOrder(user: AuthUser, rawInput: unknown) {
     totalAmount += r.dish.price * r.quantity;
   }
 
+  const effectiveBudget = cart.requestBudget ?? user.budget;
+  if (totalAmount > effectiveBudget) {
+    throw new Error("EXCEEDS_USER_BUDGET");
+  }
   if (totalAmount > HIGH_VALUE_THRESHOLD && !input.confirm_high_value) {
     throw new Error("REQUIRES_HIGH_VALUE_CONFIRMATION");
-  }
-  if (
-    totalAmount > user.budget &&
-    !input.confirm_over_budget &&
-    !input.confirm_high_value
-  ) {
-    throw new Error("EXCEEDS_USER_BUDGET");
   }
 
   // Mark confirmation single-use
@@ -551,7 +574,7 @@ export async function placeOrder(user: AuthUser, rawInput: unknown) {
   await db.delete(cartItems).where(eq(cartItems.cartId, cart.id));
   await db
     .update(carts)
-    .set({ restaurantId: null, updatedAt: new Date() })
+    .set({ restaurantId: null, requestBudget: null, updatedAt: new Date() })
     .where(eq(carts.id, cart.id));
 
   return {

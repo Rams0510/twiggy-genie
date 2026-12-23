@@ -173,7 +173,7 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     const preview1 = await previewOrder(vegUser);
     expect(preview1.exceeds_budget).toBe(true);
 
-    // Rejects without confirm_over_budget
+    // Rejects without bypass
     await expect(
       placeOrder(vegUser, { confirmation_id: preview1.confirmation_id })
     ).rejects.toThrow("EXCEEDS_USER_BUDGET");
@@ -183,31 +183,46 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     await expect(
       placeOrder(vegUser, {
         confirmation_id: preview1.confirmation_id,
-        confirm_over_budget: true,
       })
     ).rejects.toThrow("CART_CHANGED_AFTER_PREVIEW");
 
-    // 3. Above 2000 requires confirm_high_value: true
+    // 3. Above 2000 requires confirm_high_value: true (and confirm_high_value cannot override budget)
     await addToCart(vegUser, { dish_id: expensiveVegDishId, quantity: 15, replace_cart: true });
     const previewHigh = await previewOrder(vegUser);
     expect(previewHigh.total_amount).toBeGreaterThan(2000);
     expect(previewHigh.requires_extra_confirmation).toBe(true);
 
+    // vegUser budget is 500, so even with confirm_high_value: true it must reject
     await expect(
-      placeOrder(vegUser, { confirmation_id: previewHigh.confirmation_id })
+      placeOrder(vegUser, {
+        confirmation_id: previewHigh.confirmation_id,
+        confirm_high_value: true,
+      })
+    ).rejects.toThrow("EXCEEDS_USER_BUDGET");
+
+    // With a higher request_budget (e.g. 10000), >2000 still requires confirm_high_value: true
+    await addToCart(vegUser, {
+      dish_id: expensiveVegDishId,
+      quantity: 15,
+      replace_cart: true,
+      request_budget: 10000,
+    });
+    const previewHighWithBudget = await previewOrder(vegUser);
+    await expect(
+      placeOrder(vegUser, { confirmation_id: previewHighWithBudget.confirmation_id })
     ).rejects.toThrow("REQUIRES_HIGH_VALUE_CONFIRMATION");
 
     // 4. Other user cannot use vegUser's confirmation_id
     await expect(
       placeOrder(otherUser, {
-        confirmation_id: previewHigh.confirmation_id,
+        confirmation_id: previewHighWithBudget.confirmation_id,
         confirm_high_value: true,
       })
     ).rejects.toThrow("INVALID_CONFIRMATION");
 
     // 5. Place order with confirm_high_value: true
     const placed = await placeOrder(vegUser, {
-      confirmation_id: previewHigh.confirmation_id,
+      confirmation_id: previewHighWithBudget.confirmation_id,
       confirm_high_value: true,
     });
     expect(placed.status).toBe("PLACED");
@@ -215,7 +230,7 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     // 6. Reusing confirmation_id fails
     await expect(
       placeOrder(vegUser, {
-        confirmation_id: previewHigh.confirmation_id,
+        confirmation_id: previewHighWithBudget.confirmation_id,
         confirm_high_value: true,
       })
     ).rejects.toThrow("CONFIRMATION_ALREADY_USED");
