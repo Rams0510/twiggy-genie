@@ -62,6 +62,56 @@ export async function POST(req: NextRequest) {
   try {
     const rawTools = await mcpClient.tools();
 
+    // Compact tool results sent to the LLM (top 5, essential fields) without changing /mcp schemas
+    const compactResult = (toolName: string, res: unknown) => {
+      try {
+        const obj = res as { content?: Array<{ type?: string; text?: string }>; isError?: boolean };
+        if (obj?.isError || !Array.isArray(obj?.content) || !obj.content[0]?.text) return res;
+        const data = JSON.parse(obj.content[0].text);
+        if (toolName === "search_restaurants" && Array.isArray(data.restaurants)) {
+          data.restaurants = data.restaurants.slice(0, 5).map((r: Record<string, unknown>) => ({
+            id: r.id,
+            name: r.name,
+            cuisine: r.cuisine,
+            rating: r.rating,
+            eta_minutes: r.eta_minutes,
+            price_band: r.price_band,
+            is_open: r.is_open,
+          }));
+        } else if (toolName === "get_menu" && Array.isArray(data.dishes)) {
+          data.dishes = data.dishes.slice(0, 5).map((d: Record<string, unknown>) => ({
+            id: d.id,
+            name: d.name,
+            veg_type: d.veg_type,
+            spice_level: d.spice_level,
+            price: d.price,
+            prep_minutes: d.prep_minutes,
+            safe_for_user: d.safe_for_user,
+          }));
+        }
+        return {
+          ...obj,
+          content: [{ type: "text" as const, text: JSON.stringify(data) }],
+        };
+      } catch {
+        return res;
+      }
+    };
+
+    for (const name of ["search_restaurants", "get_menu"] as const) {
+      const tool = rawTools[name];
+      if (tool?.execute) {
+        const orig = tool.execute;
+        rawTools[name] = {
+          ...tool,
+          execute: (async (args: unknown, options: Parameters<typeof orig>[1]) => {
+            const res = await orig(args, options);
+            return compactResult(name, res) as Awaited<ReturnType<typeof orig>>;
+          }) as typeof orig,
+        };
+      }
+    }
+
     // Server-side confirmation gate on place_order
     if (rawTools.place_order && rawTools.place_order.execute) {
       const originalExecute = rawTools.place_order.execute;
@@ -108,13 +158,16 @@ export async function POST(req: NextRequest) {
       });
     };
 
+    const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    const groqModel = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+
     try {
-      const result = await runWithModel(google("gemini-2.5-flash"));
+      const result = await runWithModel(google(geminiModel));
       return result.toUIMessageStreamResponse();
     } catch (geminiErr) {
-      console.warn("Gemini failed, falling back to Groq:", geminiErr);
+      console.warn(`Gemini (${geminiModel}) failed, falling back to Groq (${groqModel}):`, geminiErr);
       try {
-        const result = await runWithModel(groq("llama-3.3-70b-versatile"));
+        const result = await runWithModel(groq(groqModel));
         return result.toUIMessageStreamResponse();
       } catch (groqErr) {
         await mcpClient.close();
