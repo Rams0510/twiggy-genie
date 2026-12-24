@@ -65,7 +65,12 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Authentication failed");
+        const fieldErrs = data.details?.fieldErrors
+          ? Object.entries(data.details.fieldErrors)
+              .map(([k, v]) => `${k}: ${(v as string[]).join(", ")}`)
+              .join(" • ")
+          : "";
+        setError(fieldErrs ? `${data.error}: ${fieldErrs}` : data.error || "Authentication failed");
         return;
       }
       onAuthSuccess(data.token, data.user);
@@ -118,7 +123,10 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
         <div className="mb-4 flex rounded-xl bg-amber-50 p-1">
           <button
             type="button"
-            onClick={() => setMode("login")}
+            onClick={() => {
+              setMode("login");
+              setError("");
+            }}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-bold transition ${
               mode === "login"
                 ? "bg-[#1e1b4b] text-white"
@@ -129,7 +137,10 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
           </button>
           <button
             type="button"
-            onClick={() => setMode("signup")}
+            onClick={() => {
+              setMode("signup");
+              setError("");
+            }}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-bold transition ${
               mode === "signup"
                 ? "bg-[#1e1b4b] text-white"
