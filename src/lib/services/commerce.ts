@@ -165,8 +165,8 @@ export async function getMenu(user: AuthUser, rawInput: unknown) {
         !dietCheck.ok
           ? dietCheck.reason
           : !allergenCheck.ok
-          ? allergenCheck.reason
-          : undefined,
+            ? allergenCheck.reason
+            : undefined,
     };
   });
 
@@ -405,10 +405,10 @@ export async function viewCart(user: AuthUser) {
   return {
     restaurant: restaurant
       ? {
-          id: restaurant.id,
-          name: sanitizeUntrustedText(restaurant.name),
-          is_open: restaurant.isOpen,
-        }
+        id: restaurant.id,
+        name: sanitizeUntrustedText(restaurant.name),
+        is_open: restaurant.isOpen,
+      }
       : null,
     items,
     total_amount: totalAmount,

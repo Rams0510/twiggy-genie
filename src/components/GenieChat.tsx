@@ -50,6 +50,15 @@ const TOOL_LABELS: Record<string, string> = {
   cancel_order: "Cancelling order",
 };
 
+function maskAddress(addr: string): string {
+  const parts = addr
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const last = parts.length > 1 ? parts[parts.length - 1] : "masked";
+  return `***/${last}`;
+}
+
 function renderMarkdown(text: string) {
   const lines = text.split("\n");
   return lines.map((line, i) => {
@@ -175,16 +184,14 @@ export function GenieChat({
           messages.map((m) => (
             <div
               key={m.id}
-              className={`flex flex-col ${
-                m.role === "user" ? "items-end" : "items-start"
-              }`}
+              className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"
+                }`}
             >
               <div
-                className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm ${
-                  m.role === "user"
+                className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm ${m.role === "user"
                     ? "bg-[#1e1b4b] text-white"
                     : "bg-amber-50/70 text-[#1e1b4b]"
-                }`}
+                  }`}
               >
                 {/* Tool-call steps rendered ABOVE the text reply */}
                 {(m.parts ?? [])
@@ -249,11 +256,10 @@ export function GenieChat({
                                           {String(d.name)}
                                         </span>
                                         <span
-                                          className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                                            d.veg_type === "veg"
+                                          className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${d.veg_type === "veg"
                                               ? "bg-[#10b981]"
                                               : "bg-[#f43f5e]"
-                                          }`}
+                                            }`}
                                           title={String(d.veg_type)}
                                         />
                                       </div>
@@ -294,38 +300,7 @@ export function GenieChat({
                             </div>
                           )}
 
-                        {/* Order Preview Card */}
-                        {toolName === "preview_order" &&
-                          parsed &&
-                          typeof parsed.confirmation_id === "string" && (
-                            <div className="mt-2 rounded-2xl border-2 border-[#f97316]/40 bg-white p-3">
-                              <p className="text-xs font-extrabold text-[#1e1b4b]">
-                                Order Preview • ₹{String(parsed.total_amount)} (ETA{" "}
-                                {String(parsed.eta_minutes)} mins)
-                              </p>
-                              {parsed.requires_extra_confirmation === true && (
-                                <p className="mt-1 text-xs font-bold text-[#f43f5e]">
-                                  High-value order (&gt; ₹2,000): please confirm explicitly.
-                                </p>
-                              )}
-                              <div className="mt-2 flex gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => handleSend("Yes, place order")}
-                                  className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#10b981] py-1.5 text-xs font-extrabold text-white hover:bg-emerald-600"
-                                >
-                                  <Check className="h-3.5 w-3.5" /> Yes, place order
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleSend("No, change it")}
-                                  className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-indigo-200 py-1.5 text-xs font-bold text-[#1e1b4b] hover:bg-indigo-50"
-                                >
-                                  <X className="h-3.5 w-3.5" /> No, change it
-                                </button>
-                              </div>
-                            </div>
-                          )}
+                        {/* Inline preview_order cards omitted; single active preview card renders above input */}
                       </div>
                     );
                   })}
@@ -336,7 +311,7 @@ export function GenieChat({
                     (rawPart) =>
                       (rawPart as Record<string, unknown>).type === "text" &&
                       typeof (rawPart as Record<string, unknown>).text ===
-                        "string"
+                      "string"
                   )
                   .map((rawPart, idx) => (
                     <div key={`${m.id}-text-${idx}`} className="space-y-1">
@@ -369,12 +344,13 @@ export function GenieChat({
         <div className="mx-3 mb-2 rounded-2xl border-2 border-[#f97316]/50 bg-amber-50/70 p-3">
           <div className="flex items-center justify-between text-xs font-extrabold text-[#1e1b4b]">
             <span>
-              Order Preview • ₹{pendingPreview.total_amount} • ETA{" "}
-              {pendingPreview.eta_minutes} mins
+              Order Preview • Subtotal: ₹{pendingPreview.total_amount} • Delivery
+              ETA: {pendingPreview.eta_minutes} mins (prep + travel)
             </span>
           </div>
           <p className="mt-0.5 text-[11px] text-indigo-900/70">
-            Deliver to: {pendingPreview.delivery_address}
+            Deliver to: {maskAddress(pendingPreview.delivery_address)} • Taxes &amp;
+            delivery fees not returned by tool
           </p>
           {pendingPreview.requires_extra_confirmation && (
             <p className="mt-1 text-xs font-bold text-[#f43f5e]">
@@ -384,7 +360,10 @@ export function GenieChat({
           <div className="mt-2 flex gap-2">
             <button
               type="button"
-              onClick={() => handleSend("Yes, place order")}
+              onClick={() => {
+                onPreviewUpdated(null);
+                handleSend("Yes, place order");
+              }}
               className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#10b981] py-1.5 text-xs font-extrabold text-white hover:bg-emerald-600"
             >
               <Check className="h-3.5 w-3.5" /> Yes, place order

@@ -20,15 +20,20 @@ export default function Home() {
   const [showProfile, setShowProfile] = useState(false);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
-  const fetchCart = useCallback(async (authToken: string) => {
+  const fetchCart = useCallback(async (authToken: string): Promise<CartData | null> => {
     try {
       const res = await fetch("/api/cart", {
         headers: { Authorization: `Bearer ${authToken}` },
       });
-      if (res.ok) setCart(await res.json());
+      if (res.ok) {
+        const data: CartData = await res.json();
+        setCart(data);
+        return data;
+      }
     } catch {
       // ignore
     }
+    return null;
   }, []);
 
   const fetchOrder = useCallback(async (authToken: string, orderId: string) => {
@@ -78,7 +83,7 @@ export default function Home() {
           localStorage.removeItem("twiggy_token");
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [fetchCart]);
 
   function handleAuthSuccess(newToken: string, newUser: UserProfile) {
@@ -127,7 +132,14 @@ export default function Home() {
               {user.city} • <span className="uppercase">{user.diet}</span> •
               Allergens:{" "}
               {user.allergens.length > 0 ? user.allergens.join(", ") : "none"} •
-              Budget: ₹{user.budget}
+              Profile Budget: ₹{user.budget}
+              {cart &&
+                cart.effective_budget !== undefined &&
+                cart.effective_budget < user.budget && (
+                  <span className="ml-1 font-bold text-[#f97316]">
+                    • Order Cap: ₹{cart.effective_budget}
+                  </span>
+                )}
             </p>
           </div>
         </div>
@@ -166,13 +178,24 @@ export default function Home() {
             pendingPreview={pendingPreview}
             onPreviewUpdated={handlePreviewUpdated}
             onCartOrOrderUpdated={async (orderId, hadPreviewInTurn) => {
-              await fetchCart(token);
+              const prevSig = cart
+                ? `${cart.total_amount}:${cart.items.map((i) => `${i.dish_id}x${i.quantity}`).join(",")}`
+                : "";
+              const updatedCart = await fetchCart(token);
+              const nextSig = updatedCart
+                ? `${updatedCart.total_amount}:${updatedCart.items.map((i) => `${i.dish_id}x${i.quantity}`).join(",")}`
+                : "";
+              if (updatedCart && updatedCart.items.length === 0) handlePreviewUpdated(null);
               if (orderId) {
                 handlePreviewUpdated(null);
                 await fetchOrder(token, orderId);
-              } else if (!hadPreviewInTurn) {
+              } else if (
+                !hadPreviewInTurn &&
+                updatedCart &&
+                updatedCart.items.length > 0 &&
+                nextSig !== prevSig
+              ) {
                 handlePreviewUpdated(null);
-                // Auto-preview if cart has items and model didn't call preview_order
                 const res = await fetch("/api/orders/preview", {
                   method: "POST",
                   headers: { Authorization: `Bearer ${token}` },

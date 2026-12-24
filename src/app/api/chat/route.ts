@@ -37,7 +37,9 @@ Rules:
 6. If preview_order returns requires_extra_confirmation: true (total > ₹2,000), ask the user a second time to explicitly confirm the high-value order before calling place_order with confirm_high_value: true.
 7. Never exceed the user's budget (or request_budget if lower).
 8. When the user specifies a delivery time limit (e.g. "in 30 minutes"), ALWAYS pass max_eta_minutes to search_restaurants, get_menu, and add_to_cart. State ONLY the exact eta_minutes number from the tool, never a range.
-9. If nothing fits all limits, say so clearly and ask whether to relax one. Add nothing.`;
+9. If nothing fits all limits, say so clearly and ask whether to relax one. Add nothing.
+10. When reporting prices from preview_order, state Subtotal: ₹<total_amount> and explicitly note "Taxes & delivery fees not returned by tool" rather than claiming it is all-inclusive.
+11. When the user asks for specific sides/add-ons (e.g. raita, mirchi ka salan), inspect get_menu results and explicitly state whether each exists standalone (with exact price), is part of a combo, or is unavailable, and whether adding it fits the active budget.`;
 }
 
 export async function POST(req: NextRequest) {
