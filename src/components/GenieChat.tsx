@@ -15,10 +15,21 @@ import {
   X,
 } from "lucide-react";
 
+export interface PreviewData {
+  confirmation_id: string;
+  total_amount: number;
+  delivery_address: string;
+  eta_minutes: number;
+  requires_extra_confirmation?: boolean;
+  items?: Array<{ dish_id: string; name: string; quantity: number; line_total: number }>;
+}
+
 interface GenieChatProps {
   token: string;
   userName: string;
-  onCartOrOrderUpdated: (orderId?: string) => void;
+  pendingPreview: PreviewData | null;
+  onPreviewUpdated: (preview: PreviewData | null) => void;
+  onCartOrOrderUpdated: (orderId?: string, hadPreviewInTurn?: boolean) => void;
 }
 
 const EXAMPLE_REQUESTS = [
@@ -78,6 +89,8 @@ function parseToolOutput(part: Record<string, unknown>): Record<string, unknown>
 export function GenieChat({
   token,
   userName,
+  pendingPreview,
+  onPreviewUpdated,
   onCartOrOrderUpdated,
 }: GenieChatProps) {
   const [input, setInput] = useState("");
@@ -98,19 +111,26 @@ export function GenieChat({
     transport,
     onFinish: ({ message }) => {
       let placedOrderId: string | undefined;
+      let hadPreviewInTurn = false;
       for (const p of message.parts ?? []) {
         const part = p as Record<string, unknown>;
-        if (
-          typeof part.type === "string" &&
-          part.type.includes("place_order")
-        ) {
+        const toolName = String(part.toolName ?? part.type ?? "");
+        if (toolName.includes("place_order")) {
           const parsed = parseToolOutput(part);
           if (parsed && typeof parsed.order_id === "string") {
             placedOrderId = parsed.order_id;
+            onPreviewUpdated(null);
+          }
+        }
+        if (toolName.includes("preview_order")) {
+          const parsed = parseToolOutput(part);
+          if (parsed && typeof parsed.confirmation_id === "string") {
+            hadPreviewInTurn = true;
+            onPreviewUpdated(parsed as unknown as PreviewData);
           }
         }
       }
-      onCartOrOrderUpdated(placedOrderId);
+      onCartOrOrderUpdated(placedOrderId, hadPreviewInTurn);
     },
   });
 
@@ -124,9 +144,9 @@ export function GenieChat({
   }
 
   return (
-    <div className="flex h-full flex-col rounded-3xl border border-indigo-100 bg-white shadow-sm">
+    <div className="flex h-full min-h-0 flex-col rounded-3xl border border-indigo-100 bg-white shadow-sm">
       {/* Messages */}
-      <div className="flex-1 space-y-4 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center py-8 text-center">
             <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1e1b4b] text-[#f97316] shadow-md">
@@ -168,14 +188,13 @@ export function GenieChat({
               >
                 {/* Tool-call steps rendered ABOVE the text reply */}
                 {(m.parts ?? [])
-                  .filter(
-                    (rawPart) =>
-                      typeof (rawPart as Record<string, unknown>).type ===
-                        "string" &&
-                      String((rawPart as Record<string, unknown>).type).startsWith(
-                        "tool-"
-                      )
-                  )
+                  .filter((rawPart) => {
+                    const t = (rawPart as Record<string, unknown>).type;
+                    return (
+                      typeof t === "string" &&
+                      (t.startsWith("tool-") || t === "dynamic-tool")
+                    );
+                  })
                   .map((rawPart, idx) => {
                     const part = rawPart as Record<string, unknown>;
                     const toolName =
@@ -339,6 +358,45 @@ export function GenieChat({
           </div>
         )}
       </div>
+
+      {/* Persistent Order Preview Card */}
+      {pendingPreview && (
+        <div className="mx-3 mb-2 rounded-2xl border-2 border-[#f97316]/50 bg-amber-50/70 p-3">
+          <div className="flex items-center justify-between text-xs font-extrabold text-[#1e1b4b]">
+            <span>
+              Order Preview • ₹{pendingPreview.total_amount} • ETA{" "}
+              {pendingPreview.eta_minutes} mins
+            </span>
+          </div>
+          <p className="mt-0.5 text-[11px] text-indigo-900/70">
+            Deliver to: {pendingPreview.delivery_address}
+          </p>
+          {pendingPreview.requires_extra_confirmation && (
+            <p className="mt-1 text-xs font-bold text-[#f43f5e]">
+              High-value order (&gt; ₹2,000): please confirm explicitly.
+            </p>
+          )}
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={() => handleSend("Yes, place order")}
+              className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#10b981] py-1.5 text-xs font-extrabold text-white hover:bg-emerald-600"
+            >
+              <Check className="h-3.5 w-3.5" /> Yes, place order
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onPreviewUpdated(null);
+                handleSend("No, change it");
+              }}
+              className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-indigo-200 bg-white py-1.5 text-xs font-bold text-[#1e1b4b] hover:bg-indigo-50"
+            >
+              <X className="h-3.5 w-3.5" /> No, change it
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Input */}
       <form

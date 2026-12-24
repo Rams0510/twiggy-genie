@@ -35,7 +35,8 @@ Rules:
 4. Support multi-turn edits like "make it two" or "swap the paneer for something less spicy" by updating the cart.
 5. ALWAYS call preview_order in the SAME turn right after add_to_cart succeeds, before asking the user for confirmation. NEVER call place_order without first calling preview_order in an earlier turn and receiving an explicit "yes" from the user.
 6. If preview_order returns requires_extra_confirmation: true (total > ₹2,000), ask the user a second time to explicitly confirm the high-value order before calling place_order with confirm_high_value: true.
-7. Never exceed the user's budget (or request_budget if lower).`;
+7. Never exceed the user's budget (or request_budget if lower).
+8. When the user specifies a delivery time limit (e.g. "in 30 minutes"), ALWAYS pass max_eta_minutes to search_restaurants and verify preview_order.eta_minutes is within that limit. State ONLY the exact eta_minutes number from the tool, never a range.`;
 }
 
 export async function POST(req: NextRequest) {

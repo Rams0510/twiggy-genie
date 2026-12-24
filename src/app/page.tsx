@@ -9,12 +9,13 @@ import {
   type CartData,
   type OrderData,
 } from "@/components/CartAndTracker";
-import { GenieChat } from "@/components/GenieChat";
+import { GenieChat, type PreviewData } from "@/components/GenieChat";
 
 export default function Home() {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [cart, setCart] = useState<CartData | null>(null);
+  const [pendingPreview, setPendingPreview] = useState<PreviewData | null>(null);
   const [activeOrder, setActiveOrder] = useState<OrderData | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
@@ -38,6 +39,26 @@ export default function Home() {
       if (res.ok) setActiveOrder(await res.json());
     } catch {
       // ignore
+    }
+  }, []);
+
+  const handlePreviewUpdated = useCallback((preview: PreviewData | null) => {
+    setPendingPreview(preview);
+    if (preview) {
+      localStorage.setItem("twiggy_preview", JSON.stringify(preview));
+    } else {
+      localStorage.removeItem("twiggy_preview");
+    }
+  }, []);
+
+  useEffect(() => {
+    const savedPreview = localStorage.getItem("twiggy_preview");
+    if (savedPreview) {
+      try {
+        setPendingPreview(JSON.parse(savedPreview));
+      } catch {
+        localStorage.removeItem("twiggy_preview");
+      }
     }
   }, []);
 
@@ -137,14 +158,27 @@ export default function Home() {
       </header>
 
       {/* Main Layout: Chat center + Cart/Tracker right */}
-      <main className="mx-auto flex w-full max-w-7xl flex-1 gap-4 overflow-hidden p-4">
-        <div className="flex-1 overflow-hidden">
+      <main className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 gap-4 overflow-hidden p-4">
+        <div className="min-h-0 flex-1 overflow-hidden">
           <GenieChat
             token={token}
             userName={user.name}
-            onCartOrOrderUpdated={(orderId) => {
-              fetchCart(token);
-              if (orderId) fetchOrder(token, orderId);
+            pendingPreview={pendingPreview}
+            onPreviewUpdated={handlePreviewUpdated}
+            onCartOrOrderUpdated={async (orderId, hadPreviewInTurn) => {
+              await fetchCart(token);
+              if (orderId) {
+                await fetchOrder(token, orderId);
+              } else if (!hadPreviewInTurn) {
+                // Auto-preview if cart has items and model didn't call preview_order
+                const res = await fetch("/api/orders/preview", {
+                  method: "POST",
+                  headers: { Authorization: `Bearer ${token}` },
+                });
+                if (res.ok) {
+                  handlePreviewUpdated(await res.json());
+                }
+              }
             }}
           />
         </div>
