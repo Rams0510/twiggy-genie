@@ -39,6 +39,27 @@ const TOOL_LABELS: Record<string, string> = {
   cancel_order: "Cancelling order",
 };
 
+function renderMarkdown(text: string) {
+  const lines = text.split("\n");
+  return lines.map((line, i) => {
+    const parts = line.split(/(\*\*[^*]+\*\*)/g).map((seg, j) => {
+      if (seg.startsWith("**") && seg.endsWith("**")) {
+        return (
+          <strong key={j} className="font-extrabold">
+            {seg.slice(2, -2)}
+          </strong>
+        );
+      }
+      return seg;
+    });
+    return (
+      <p key={i} className="leading-relaxed">
+        {parts}
+      </p>
+    );
+  });
+}
+
 function parseToolOutput(part: Record<string, unknown>): Record<string, unknown> | null {
   try {
     const raw = part.output ?? part.result;
@@ -145,30 +166,28 @@ export function GenieChat({
                     : "bg-amber-50/70 text-[#1e1b4b]"
                 }`}
               >
-                {(m.parts ?? []).map((rawPart, idx) => {
-                  const part = rawPart as Record<string, unknown>;
-                  if (part.type === "text" && typeof part.text === "string") {
-                    return (
-                      <p key={idx} className="whitespace-pre-wrap leading-relaxed">
-                        {part.text}
-                      </p>
-                    );
-                  }
-
-                  if (
-                    typeof part.type === "string" &&
-                    part.type.startsWith("tool-")
-                  ) {
+                {/* Tool-call steps rendered ABOVE the text reply */}
+                {(m.parts ?? [])
+                  .filter(
+                    (rawPart) =>
+                      typeof (rawPart as Record<string, unknown>).type ===
+                        "string" &&
+                      String((rawPart as Record<string, unknown>).type).startsWith(
+                        "tool-"
+                      )
+                  )
+                  .map((rawPart, idx) => {
+                    const part = rawPart as Record<string, unknown>;
                     const toolName =
                       (part.toolName as string) ||
-                      part.type.replace(/^tool-/, "");
+                      String(part.type).replace(/^tool-/, "");
                     const label = TOOL_LABELS[toolName] || toolName;
-                    const key = `${m.id}-${idx}`;
+                    const key = `${m.id}-tool-${idx}`;
                     const isOpen = !!expandedTools[key];
                     const parsed = parseToolOutput(part);
 
                     return (
-                      <div key={idx} className="my-2">
+                      <div key={key} className="my-1.5">
                         <button
                           type="button"
                           onClick={() =>
@@ -285,9 +304,23 @@ export function GenieChat({
                           )}
                       </div>
                     );
-                  }
-                  return null;
-                })}
+                  })}
+
+                {/* Text reply rendered BELOW tool-call steps */}
+                {(m.parts ?? [])
+                  .filter(
+                    (rawPart) =>
+                      (rawPart as Record<string, unknown>).type === "text" &&
+                      typeof (rawPart as Record<string, unknown>).text ===
+                        "string"
+                  )
+                  .map((rawPart, idx) => (
+                    <div key={`${m.id}-text-${idx}`} className="space-y-1">
+                      {renderMarkdown(
+                        String((rawPart as Record<string, unknown>).text)
+                      )}
+                    </div>
+                  ))}
               </div>
             </div>
           ))
