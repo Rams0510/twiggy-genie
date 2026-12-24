@@ -1,0 +1,66 @@
+# Twiggy Genie
+
+Order food safely from any AI assistant over **MCP** (Model Context Protocol), or through Twiggy's own **Genie** web app.
+
+Live app: **https://twiggy-genie-three-beta.vercel.app**
+
+## Setup
+
+1. Clone the repo and install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and fill in your Neon Postgres `DATABASE_URL`, `GOOGLE_GENERATIVE_AI_API_KEY`, and `GROQ_API_KEY`.
+3. Push the Drizzle schema and seed the 120 restaurants & 3,000 dishes:
+   ```bash
+   npm run db:push
+   npm run db:seed
+   ```
+4. Run tests or start the dev server:
+   ```bash
+   npm test
+   npm run dev
+   ```
+
+## How to Get a Test Token
+
+```bash
+curl -X POST https://twiggy-genie-three-beta.vercel.app/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}'
+```
+
+Returns `{"token": "..."}`, usable as `Authorization: Bearer <token>` on `/mcp` and all `/api/*` endpoints.
+
+## Test Logins (Demo Accounts)
+
+| Account | Email | Password | Profile |
+|---|---|---|---|
+| Asha (Veg) | `veg@twiggy.demo` | `twiggy123` | Bengaluru, Veg, Allergens: `peanuts`, Budget: ₹500 |
+| Rohan (Non-Veg) | `nonveg@twiggy.demo` | `twiggy123` | Mumbai, Non-Veg, Allergens: none, Budget: ₹800 |
+
+## Feature Status
+
+- **Auth & Profile (M1)**: Sign up, log in, log out, profile editor (`address`, `city`, `diet`, `allergens`, `budget`), hashed passwords & tokens, strict per-user isolation.
+- **Commerce API (M2)**: Restaurant search (cuisine, veg, price, rating, ETA = `prep_minutes` + Haversine travel), menus, carts, timestamp-driven order lifecycle (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`), closed-restaurant blocks.
+- **MCP Server (M3)**: Stateless Streamable HTTP at `/mcp` with all 8 tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`).
+- **Genie Agent & UI (M4, G1)**: Streaming chat, expandable tool-call steps, dish cards, persistent order preview card, live cart + budget bar, order status timeline, mobile bottom sheet.
+- **Guardrails (M5)**: Diet (`veg`, `jain`, `eggetarian`, `nonveg`), normalized allergens, strict `min(user.budget, request_budget)`, per-dish & cart `max_eta_minutes`, 10-min single-use `confirmation_id`, `> ₹2,000` second confirmation, server-side confirmation gate, prompt-injection sanitization.
+- **Evals (M6)**: Throttled, resumable 25-intent end-to-end eval script (`scripts/eval.ts`).
+
+## Eval Results (25 Intents)
+
+Run via `npx tsx scripts/eval.ts` (results saved in `eval-results.json`):
+
+- **Intents run**: 25
+- **Task success**: 24 / 25 (96%) — Intent #24 failed
+- **Constraint violations**: 0
+- **Average tool calls**: 6.68
+- **Average latency**: 14,821 ms
+- **Total tokens used**: 179,630
+- **Actual cost**: ₹0 (free tier)
+
+## AI Usage Log
+
+- Built with Antigravity (Gemini) for architecture, Drizzle schema, service-layer guardrails, MCP server, Genie UI, and eval harness.
+- All business logic, guardrails, and tests were verified locally (`npm test`, `npm run build`) and against Neon Postgres + Vercel.

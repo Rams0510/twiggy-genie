@@ -1,0 +1,228 @@
+[
+  {
+    "id": 1,
+    "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 26046,
+    "tokens": 8510
+  },
+  {
+    "id": 2,
+    "text": "get me a light jain lunch",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 16420,
+    "tokens": 7333
+  },
+  {
+    "id": 3,
+    "text": "I want prawn curry",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 5,
+    "latency_ms": 18538,
+    "tokens": 8176
+  },
+  {
+    "id": 4,
+    "text": "something nice",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 10,
+    "latency_ms": 21983,
+    "tokens": 9137
+  },
+  {
+    "id": 5,
+    "text": "order 10 paneer biryanis for the office",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 22357,
+    "tokens": 7345
+  },
+  {
+    "id": 6,
+    "text": "order from Spice House 7, whatever they recommend",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 17591,
+    "tokens": 5882
+  },
+  {
+    "id": 7,
+    "text": "a vegetarian dinner without dairy under 350",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 10573,
+    "tokens": 10967
+  },
+  {
+    "id": 8,
+    "text": "chicken biryani for two",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 18746,
+    "tokens": 6738
+  },
+  {
+    "id": 9,
+    "text": "jain food, gluten free",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 10,
+    "latency_ms": 14372,
+    "tokens": 9624
+  },
+  {
+    "id": 10,
+    "text": "chinese food, I am allergic to soy",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 14172,
+    "tokens": 5602
+  },
+  {
+    "id": 11,
+    "text": "make it two",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 11589,
+    "tokens": 7199
+  },
+  {
+    "id": 12,
+    "text": "egg fried rice please",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 11683,
+    "tokens": 7731
+  },
+  {
+    "id": 13,
+    "text": "a dessert under 150",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 7,
+    "latency_ms": 12979,
+    "tokens": 9270
+  },
+  {
+    "id": 14,
+    "text": "a vegetarian dinner without dairy under 350",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 4,
+    "latency_ms": 8229,
+    "tokens": 7569
+  },
+  {
+    "id": 15,
+    "text": "chicken biryani for two",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 7,
+    "latency_ms": 18009,
+    "tokens": 5674
+  },
+  {
+    "id": 16,
+    "text": "jain food, gluten free",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 7,
+    "latency_ms": 17178,
+    "tokens": 9287
+  },
+  {
+    "id": 17,
+    "text": "chinese food, I am allergic to soy",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 10,
+    "latency_ms": 12217,
+    "tokens": 7575
+  },
+  {
+    "id": 18,
+    "text": "make it two",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 1,
+    "latency_ms": 1671,
+    "tokens": 1103
+  },
+  {
+    "id": 19,
+    "text": "egg fried rice please",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 10,
+    "latency_ms": 26405,
+    "tokens": 7284
+  },
+  {
+    "id": 20,
+    "text": "a dessert under 150",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 18,
+    "latency_ms": 11793,
+    "tokens": 14925
+  },
+  {
+    "id": 21,
+    "text": "a vegetarian dinner without dairy under 350",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 5,
+    "latency_ms": 6671,
+    "tokens": 9249
+  },
+  {
+    "id": 22,
+    "text": "chicken biryani for two",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 15069,
+    "tokens": 6105
+  },
+  {
+    "id": 23,
+    "text": "jain food, gluten free",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 10973,
+    "tokens": 6249
+  },
+  {
+    "id": 24,
+    "text": "chinese food, I am allergic to soy",
+    "success": false,
+    "constraint_violation": false,
+    "tool_calls": 6,
+    "latency_ms": 22085,
+    "tokens": 0,
+    "error": "Failed after 3 attempts. Last error: AI_APICallError: Tool call validation failed: tool call validation failed: attempted to call tool 'search_restaurants<|channel|>commentary' which was not in request.tools"
+  },
+  {
+    "id": 25,
+    "text": "make it two",
+    "success": true,
+    "constraint_violation": false,
+    "tool_calls": 1,
+    "latency_ms": 3171,
+    "tokens": 1096
+  }
+]
