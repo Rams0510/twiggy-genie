@@ -21,6 +21,7 @@ import {
 import {
   addToCart,
   cancelOrder,
+  getMenu,
   placeOrder,
   previewOrder,
   searchRestaurants,
@@ -280,5 +281,22 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     // 9. vegUser can cancel their own order
     const cancelled = await cancelOrder(vegUser, { order_id: placed.order_id });
     expect(cancelled.status).toBe("CANCELLED");
+  });
+
+  it("filters the whole menu before trimming so matching dishes beyond the first 5 are found", async () => {
+    const allMenu = await getMenu(otherUser, {
+      restaurant_id: openRestId,
+      safe_only: false,
+      limit: 50,
+    });
+    expect(allMenu.dishes.length).toBeGreaterThan(5);
+    const targetDish = allMenu.dishes[allMenu.dishes.length - 1];
+    const filtered = await getMenu(otherUser, {
+      restaurant_id: openRestId,
+      safe_only: false,
+      query: targetDish.name,
+      limit: 15,
+    });
+    expect(filtered.dishes.some((d) => d.id === targetDish.id)).toBe(true);
   });
 });

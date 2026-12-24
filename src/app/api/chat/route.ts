@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
         if (obj?.isError || !Array.isArray(obj?.content) || !obj.content[0]?.text) return res;
         const data = JSON.parse(obj.content[0].text);
         if (toolName === "search_restaurants" && Array.isArray(data.restaurants)) {
-          data.restaurants = data.restaurants.slice(0, 5).map((r: Record<string, unknown>) => ({
+          data.restaurants = data.restaurants.slice(0, 15).map((r: Record<string, unknown>) => ({
             id: r.id,
             name: r.name,
             cuisine: r.cuisine,
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
             is_open: r.is_open,
           }));
         } else if (toolName === "get_menu" && Array.isArray(data.dishes)) {
-          data.dishes = data.dishes.slice(0, 5).map((d: Record<string, unknown>) => ({
+          data.dishes = data.dishes.slice(0, 15).map((d: Record<string, unknown>) => ({
             id: d.id,
             name: d.name,
             veg_type: d.veg_type,
