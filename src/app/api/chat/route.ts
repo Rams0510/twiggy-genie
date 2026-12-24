@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { streamText, stepCountIs, convertToModelMessages } from "ai";
+import { streamText, stepCountIs, hasToolCall, convertToModelMessages } from "ai";
 import { google } from "@ai-sdk/google";
 import { groq } from "@ai-sdk/groq";
 import { createMCPClient } from "@ai-sdk/mcp";
@@ -36,7 +36,8 @@ Rules:
 5. ALWAYS call preview_order in the SAME turn right after add_to_cart succeeds, before asking the user for confirmation. NEVER call place_order without first calling preview_order in an earlier turn and receiving an explicit "yes" from the user.
 6. If preview_order returns requires_extra_confirmation: true (total > ₹2,000), ask the user a second time to explicitly confirm the high-value order before calling place_order with confirm_high_value: true.
 7. Never exceed the user's budget (or request_budget if lower).
-8. When the user specifies a delivery time limit (e.g. "in 30 minutes"), ALWAYS pass max_eta_minutes to search_restaurants and verify preview_order.eta_minutes is within that limit. State ONLY the exact eta_minutes number from the tool, never a range.`;
+8. When the user specifies a delivery time limit (e.g. "in 30 minutes"), ALWAYS pass max_eta_minutes to search_restaurants, get_menu, and add_to_cart. State ONLY the exact eta_minutes number from the tool, never a range.
+9. If nothing fits all limits, say so clearly and ask whether to relax one. Add nothing.`;
 }
 
 export async function POST(req: NextRequest) {
@@ -152,7 +153,7 @@ export async function POST(req: NextRequest) {
         system,
         messages: modelMessages,
         tools: rawTools,
-        stopWhen: stepCountIs(8),
+        stopWhen: [stepCountIs(8), hasToolCall("preview_order")],
         onFinish: async () => {
           await mcpClient.close();
         },

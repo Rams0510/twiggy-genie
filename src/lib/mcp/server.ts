@@ -68,6 +68,8 @@ export function createTwiggyMcpServer(user: AuthUser): McpServer {
         max_price: z.number().int().positive().optional(),
         max_spice: z.number().int().min(1).max(5).optional(),
         min_spice: z.number().int().min(1).max(5).optional(),
+        max_eta_minutes: z.number().int().positive().optional(),
+        query: z.string().optional(),
         safe_only: z.boolean().optional(),
       },
     },
@@ -90,6 +92,7 @@ export function createTwiggyMcpServer(user: AuthUser): McpServer {
         quantity: z.number().int().min(1).max(50).optional(),
         replace_cart: z.boolean().optional(),
         request_budget: z.number().int().positive().optional(),
+        max_eta_minutes: z.number().int().positive().optional(),
       },
     },
     async (args) => {

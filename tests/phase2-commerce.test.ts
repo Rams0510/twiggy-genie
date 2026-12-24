@@ -299,4 +299,22 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     });
     expect(filtered.dishes.some((d) => d.id === targetDish.id)).toBe(true);
   });
+
+  it("enforces max_eta_minutes in getMenu and addToCart", async () => {
+    const strictMenu = await getMenu(otherUser, {
+      restaurant_id: openRestId,
+      safe_only: false,
+      max_eta_minutes: 1,
+    });
+    expect(strictMenu.dishes.length).toBe(0);
+
+    await expect(
+      addToCart(otherUser, {
+        dish_id: safeVegDishId,
+        quantity: 1,
+        replace_cart: true,
+        max_eta_minutes: 1,
+      })
+    ).rejects.toThrow(/EXCEEDS_MAX_ETA/);
+  });
 });

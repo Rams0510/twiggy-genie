@@ -237,7 +237,7 @@ export function GenieChat({
                           Array.isArray(parsed.dishes) && (
                             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                               {(parsed.dishes as Array<Record<string, unknown>>)
-                                .slice(0, 6)
+                                .slice(0, 3)
                                 .map((d) => (
                                   <div
                                     key={String(d.id)}
@@ -257,6 +257,11 @@ export function GenieChat({
                                           title={String(d.veg_type)}
                                         />
                                       </div>
+                                      {typeof d.restaurant_name === "string" && (
+                                        <p className="text-[10px] font-semibold text-indigo-900/50">
+                                          {d.restaurant_name}
+                                        </p>
+                                      )}
                                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-indigo-900/60">
                                         <span className="font-bold text-[#1e1b4b]">
                                           ₹{String(d.price)}
@@ -265,7 +270,7 @@ export function GenieChat({
                                           <Flame className="h-3 w-3 text-[#f97316]" />
                                           {String(d.spice_level)}/5
                                         </span>
-                                        <span>{String(d.prep_minutes)}m</span>
+                                        <span>{String(d.eta_minutes ?? d.prep_minutes)}m</span>
                                       </div>
                                       {d.safe_for_user === true && (
                                         <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-[#10b981]">

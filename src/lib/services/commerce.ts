@@ -114,6 +114,7 @@ export const GetMenuSchema = z.object({
   max_price: z.number().int().positive().optional(),
   max_spice: z.number().int().min(1).max(5).optional(),
   min_spice: z.number().int().min(1).max(5).optional(),
+  max_eta_minutes: z.number().int().positive().optional(),
   query: z.string().optional(),
   safe_only: z.boolean().default(true),
   limit: z.number().int().min(1).max(50).default(15),
@@ -139,9 +140,17 @@ export async function getMenu(user: AuthUser, rawInput: unknown) {
   let filtered = allDishes.map((d) => {
     const dietCheck = checkDietSafety(user.diet, d);
     const allergenCheck = checkAllergenSafety(user.allergens, d.allergens);
+    const etaMinutes = computeEtaMinutes(
+      d.prepMinutes,
+      user.lat,
+      user.lng,
+      restaurant.lat,
+      restaurant.lng
+    );
     return {
       id: d.id,
       restaurant_id: d.restaurantId,
+      restaurant_name: sanitizeUntrustedText(restaurant.name),
       name: sanitizeUntrustedText(d.name),
       veg_type: d.vegType,
       jain_friendly: d.jainFriendly,
@@ -149,6 +158,7 @@ export async function getMenu(user: AuthUser, rawInput: unknown) {
       allergens: d.allergens,
       price: d.price,
       prep_minutes: d.prepMinutes,
+      eta_minutes: etaMinutes,
       rating: d.rating,
       safe_for_user: dietCheck.ok && allergenCheck.ok,
       safety_note:
@@ -165,6 +175,9 @@ export async function getMenu(user: AuthUser, rawInput: unknown) {
   }
   if (input.max_price !== undefined) {
     filtered = filtered.filter((d) => d.price <= input.max_price!);
+  }
+  if (input.max_eta_minutes !== undefined) {
+    filtered = filtered.filter((d) => d.eta_minutes <= input.max_eta_minutes!);
   }
   if (input.max_spice !== undefined) {
     filtered = filtered.filter((d) => d.spice_level <= input.max_spice!);
@@ -198,6 +211,7 @@ export const AddToCartSchema = z.object({
   quantity: z.number().int().min(1).max(50).default(1),
   replace_cart: z.boolean().default(false),
   request_budget: z.number().int().positive().optional(),
+  max_eta_minutes: z.number().int().positive().optional(),
 });
 
 export async function addToCart(user: AuthUser, rawInput: unknown) {
@@ -233,11 +247,30 @@ export async function addToCart(user: AuthUser, rawInput: unknown) {
     throw new Error(`GUARDRAIL_ALLERGEN: ${allergenCheck.reason}`);
   }
 
+  const dishEta = computeEtaMinutes(
+    dish.prepMinutes,
+    user.lat,
+    user.lng,
+    restaurant.lat,
+    restaurant.lng
+  );
+
   let [cart] = await db
     .select()
     .from(carts)
     .where(eq(carts.userId, user.id))
     .limit(1);
+
+  const effectiveMaxEta =
+    input.max_eta_minutes !== undefined && cart?.requestMaxEta != null
+      ? Math.min(input.max_eta_minutes, cart.requestMaxEta)
+      : input.max_eta_minutes ?? cart?.requestMaxEta ?? null;
+
+  if (effectiveMaxEta !== null && dishEta > effectiveMaxEta) {
+    throw new Error(
+      `EXCEEDS_MAX_ETA: Dish ETA ${dishEta} mins exceeds requested limit of ${effectiveMaxEta} mins.`
+    );
+  }
 
   if (!cart) {
     [cart] = await db
@@ -246,6 +279,7 @@ export async function addToCart(user: AuthUser, rawInput: unknown) {
         userId: user.id,
         restaurantId: restaurant.id,
         requestBudget: input.request_budget ?? null,
+        requestMaxEta: input.max_eta_minutes ?? null,
       })
       .returning();
   } else if (cart.restaurantId && cart.restaurantId !== restaurant.id) {
@@ -261,11 +295,20 @@ export async function addToCart(user: AuthUser, rawInput: unknown) {
           input.request_budget !== undefined
             ? input.request_budget
             : cart.requestBudget,
+        requestMaxEta:
+          input.max_eta_minutes !== undefined
+            ? input.max_eta_minutes
+            : cart.requestMaxEta,
         updatedAt: new Date(),
       })
       .where(eq(carts.id, cart.id))
       .returning();
-  } else if (!cart.restaurantId || input.request_budget !== undefined || input.replace_cart) {
+  } else if (
+    !cart.restaurantId ||
+    input.request_budget !== undefined ||
+    input.max_eta_minutes !== undefined ||
+    input.replace_cart
+  ) {
     if (input.replace_cart) {
       await db.delete(cartItems).where(eq(cartItems.cartId, cart.id));
     }
@@ -277,6 +320,10 @@ export async function addToCart(user: AuthUser, rawInput: unknown) {
           input.request_budget !== undefined
             ? input.request_budget
             : cart.requestBudget,
+        requestMaxEta:
+          input.max_eta_minutes !== undefined
+            ? input.max_eta_minutes
+            : cart.requestMaxEta,
         updatedAt: new Date(),
       })
       .where(eq(carts.id, cart.id))
@@ -422,6 +469,12 @@ export async function previewOrder(user: AuthUser) {
     restaurant.lng
   );
 
+  if (cart?.requestMaxEta != null && etaMinutes > cart.requestMaxEta) {
+    throw new Error(
+      `EXCEEDS_MAX_ETA: Cart ETA ${etaMinutes} mins exceeds requested limit of ${cart.requestMaxEta} mins.`
+    );
+  }
+
   const cartHash = computeCartHash(
     restaurant.id,
     rows.map((r) => ({ dishId: r.dish.id, quantity: r.quantity }))
@@ -565,6 +618,12 @@ export async function placeOrder(user: AuthUser, rawInput: unknown) {
     restaurant.lng
   );
 
+  if (cart?.requestMaxEta != null && etaMinutes > cart.requestMaxEta) {
+    throw new Error(
+      `EXCEEDS_MAX_ETA: Cart ETA ${etaMinutes} mins exceeds requested limit of ${cart.requestMaxEta} mins.`
+    );
+  }
+
   const [order] = await db
     .insert(orders)
     .values({
@@ -590,7 +649,12 @@ export async function placeOrder(user: AuthUser, rawInput: unknown) {
   await db.delete(cartItems).where(eq(cartItems.cartId, cart.id));
   await db
     .update(carts)
-    .set({ restaurantId: null, requestBudget: null, updatedAt: new Date() })
+    .set({
+      restaurantId: null,
+      requestBudget: null,
+      requestMaxEta: null,
+      updatedAt: new Date(),
+    })
     .where(eq(carts.id, cart.id));
 
   return {

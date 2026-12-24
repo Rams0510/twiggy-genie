@@ -71,6 +71,7 @@ export const carts = pgTable("carts", {
     .notNull(),
   restaurantId: text("restaurant_id").references(() => restaurants.id),
   requestBudget: integer("request_budget"),
+  requestMaxEta: integer("request_max_eta"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
