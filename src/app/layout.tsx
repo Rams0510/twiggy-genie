@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
+import { Nunito } from "next/font/google";
 import "./globals.css";
 
+const nunito = Nunito({
+  subsets: ["latin"],
+  weight: ["400", "600", "700", "800"],
+});
+
 export const metadata: Metadata = {
-  title: "Twiggy Genie",
-  description: "Order food from any AI assistant, over MCP",
+  title: "Twiggy Genie — AI Food Ordering over MCP",
+  description: "Order food safely from any AI assistant, powered by MCP",
 };
 
 export default function RootLayout({
@@ -13,7 +19,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">{children}</body>
+      <body
+        className={`${nunito.className} bg-[#fffbeb] text-[#1e1b4b] antialiased`}
+      >
+        {children}
+      </body>
     </html>
   );
 }

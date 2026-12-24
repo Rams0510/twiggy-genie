@@ -1,8 +1,204 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { Sparkles, User, LogOut, ShoppingBag, X } from "lucide-react";
+import { AuthScreen, type UserProfile } from "@/components/AuthScreen";
+import { ProfileModal } from "@/components/ProfileModal";
+import {
+  CartAndTracker,
+  type CartData,
+  type OrderData,
+} from "@/components/CartAndTracker";
+import { GenieChat } from "@/components/GenieChat";
+
 export default function Home() {
+  const [token, setToken] = useState<string | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [cart, setCart] = useState<CartData | null>(null);
+  const [activeOrder, setActiveOrder] = useState<OrderData | null>(null);
+  const [showProfile, setShowProfile] = useState(false);
+  const [mobileCartOpen, setMobileCartOpen] = useState(false);
+
+  const fetchCart = useCallback(async (authToken: string) => {
+    try {
+      const res = await fetch("/api/cart", {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (res.ok) setCart(await res.json());
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const fetchOrder = useCallback(async (authToken: string, orderId: string) => {
+    try {
+      const res = await fetch(`/api/orders/${orderId}`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (res.ok) setActiveOrder(await res.json());
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("twiggy_token");
+    if (!savedToken) return;
+    fetch("/api/auth/profile", {
+      headers: { Authorization: `Bearer ${savedToken}` },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.user) {
+          setToken(savedToken);
+          setUser(data.user);
+          fetchCart(savedToken);
+        } else {
+          localStorage.removeItem("twiggy_token");
+        }
+      })
+      .catch(() => {});
+  }, [fetchCart]);
+
+  function handleAuthSuccess(newToken: string, newUser: UserProfile) {
+    localStorage.setItem("twiggy_token", newToken);
+    setToken(newToken);
+    setUser(newUser);
+    fetchCart(newToken);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem("twiggy_token");
+    setToken(null);
+    setUser(null);
+    setCart(null);
+    setActiveOrder(null);
+  }
+
+  async function handleCancelOrder() {
+    if (!token || !activeOrder) return;
+    const res = await fetch(`/api/orders/${activeOrder.order_id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      fetchOrder(token, activeOrder.order_id);
+    }
+  }
+
+  if (!token || !user) {
+    return <AuthScreen onAuthSuccess={handleAuthSuccess} />;
+  }
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8">
-      <h1 className="text-3xl font-bold">Twiggy Genie</h1>
-      <p className="mt-2 text-gray-600">MCP-powered food ordering</p>
-    </main>
+    <div className="flex h-screen flex-col overflow-hidden">
+      {/* Top Profile Summary Bar */}
+      <header className="flex shrink-0 items-center justify-between border-b border-indigo-100 bg-white px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1e1b4b] text-[#f97316]">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-base font-extrabold text-[#1e1b4b]">
+              Twiggy Genie
+            </h1>
+            <p className="hidden text-xs text-indigo-900/60 sm:block">
+              {user.city} • <span className="uppercase">{user.diet}</span> •
+              Allergens:{" "}
+              {user.allergens.length > 0 ? user.allergens.join(", ") : "none"} •
+              Budget: ₹{user.budget}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setMobileCartOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-bold text-[#1e1b4b] lg:hidden"
+          >
+            <ShoppingBag className="h-4 w-4 text-[#f97316]" />
+            <span>₹{cart?.total_amount ?? 0}</span>
+          </button>
+          <button
+            onClick={() => setShowProfile(true)}
+            className="flex items-center gap-1.5 rounded-xl border border-indigo-200 px-3 py-1.5 text-xs font-bold text-[#1e1b4b] hover:bg-indigo-50"
+          >
+            <User className="h-4 w-4" />
+            <span className="hidden sm:inline">Profile</span>
+          </button>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-1.5 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-bold text-[#f43f5e] hover:bg-rose-50"
+          >
+            <LogOut className="h-4 w-4" />
+            <span className="hidden sm:inline">Log out</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Layout: Chat center + Cart/Tracker right */}
+      <main className="mx-auto flex w-full max-w-7xl flex-1 gap-4 overflow-hidden p-4">
+        <div className="flex-1 overflow-hidden">
+          <GenieChat
+            token={token}
+            userName={user.name}
+            onCartOrOrderUpdated={(orderId) => {
+              fetchCart(token);
+              if (orderId) fetchOrder(token, orderId);
+            }}
+          />
+        </div>
+
+        <aside className="hidden w-80 shrink-0 overflow-y-auto lg:block">
+          <CartAndTracker
+            cart={cart}
+            activeOrder={activeOrder}
+            onRefreshOrder={() =>
+              activeOrder && fetchOrder(token, activeOrder.order_id)
+            }
+            onCancelOrder={handleCancelOrder}
+          />
+        </aside>
+      </main>
+
+      {/* Mobile Cart Bottom Sheet */}
+      {mobileCartOpen && (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/40 lg:hidden">
+          <div className="max-h-[80vh] w-full overflow-y-auto rounded-t-3xl bg-[#fffbeb] p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="font-extrabold text-[#1e1b4b]">
+                Cart & Order Status
+              </span>
+              <button
+                onClick={() => setMobileCartOpen(false)}
+                className="rounded-full p-1 text-indigo-900/60"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <CartAndTracker
+              cart={cart}
+              activeOrder={activeOrder}
+              onRefreshOrder={() =>
+                activeOrder && fetchOrder(token, activeOrder.order_id)
+              }
+              onCancelOrder={handleCancelOrder}
+            />
+          </div>
+        </div>
+      )}
+
+      {showProfile && (
+        <ProfileModal
+          token={token}
+          user={user}
+          onClose={() => setShowProfile(false)}
+          onUpdated={(u) => {
+            setUser(u);
+            fetchCart(token);
+          }}
+        />
+      )}
+    </div>
   );
 }

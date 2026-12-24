@@ -1,0 +1,335 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import {
+  Send,
+  Sparkles,
+  ChevronDown,
+  ChevronRight,
+  ShieldCheck,
+  Flame,
+  Plus,
+  Check,
+  X,
+} from "lucide-react";
+
+interface GenieChatProps {
+  token: string;
+  userName: string;
+  onCartOrOrderUpdated: (orderId?: string) => void;
+}
+
+const EXAMPLE_REQUESTS = [
+  "Order something spicy under ₹300 that arrives in 30 minutes",
+  "Show me top-rated vegetarian restaurants near me",
+  "I want a Jain-friendly dinner without dairy",
+  "What's in my cart right now?",
+];
+
+const TOOL_LABELS: Record<string, string> = {
+  search_restaurants: "Searching restaurants",
+  get_menu: "Checking menu",
+  add_to_cart: "Adding to cart",
+  view_cart: "Viewing cart",
+  preview_order: "Preparing order preview",
+  place_order: "Placing order",
+  track_order: "Tracking order",
+  cancel_order: "Cancelling order",
+};
+
+function parseToolOutput(part: Record<string, unknown>): Record<string, unknown> | null {
+  try {
+    const raw = part.output ?? part.result;
+    if (!raw) return null;
+    if (typeof raw === "string") return JSON.parse(raw);
+    const obj = raw as { content?: Array<{ text?: string }> };
+    if (Array.isArray(obj.content) && obj.content[0]?.text) {
+      return JSON.parse(obj.content[0].text);
+    }
+    return raw as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+export function GenieChat({
+  token,
+  userName,
+  onCartOrOrderUpdated,
+}: GenieChatProps) {
+  const [input, setInput] = useState("");
+  const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
+
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }),
+    [token]
+  );
+
+  const { messages, sendMessage, status, error } = useChat({
+    transport,
+    onFinish: ({ message }) => {
+      let placedOrderId: string | undefined;
+      for (const p of message.parts ?? []) {
+        const part = p as Record<string, unknown>;
+        if (
+          typeof part.type === "string" &&
+          part.type.includes("place_order")
+        ) {
+          const parsed = parseToolOutput(part);
+          if (parsed && typeof parsed.order_id === "string") {
+            placedOrderId = parsed.order_id;
+          }
+        }
+      }
+      onCartOrOrderUpdated(placedOrderId);
+    },
+  });
+
+  const isLoading = status === "submitted" || status === "streaming";
+
+  function handleSend(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed || isLoading) return;
+    setInput("");
+    sendMessage({ text: trimmed });
+  }
+
+  return (
+    <div className="flex h-full flex-col rounded-3xl border border-indigo-100 bg-white shadow-sm">
+      {/* Messages */}
+      <div className="flex-1 space-y-4 overflow-y-auto p-4">
+        {messages.length === 0 ? (
+          <div className="flex h-full flex-col items-center justify-center py-8 text-center">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1e1b4b] text-[#f97316] shadow-md">
+              <Sparkles className="h-7 w-7" />
+            </div>
+            <h2 className="text-xl font-extrabold text-[#1e1b4b]">
+              Hi {userName.split(" ")[0]}! I&apos;m Twiggy Genie
+            </h2>
+            <p className="mt-1 max-w-sm text-sm text-indigo-900/60">
+              Tell me what you&apos;re craving. I&apos;ll check your diet,
+              allergens, and budget automatically.
+            </p>
+            <div className="mt-6 grid w-full max-w-lg grid-cols-1 gap-2 sm:grid-cols-2">
+              {EXAMPLE_REQUESTS.map((req) => (
+                <button
+                  key={req}
+                  onClick={() => handleSend(req)}
+                  className="rounded-2xl border border-indigo-100 bg-amber-50/60 p-3 text-left text-xs font-bold text-[#1e1b4b] transition hover:border-[#f97316] hover:bg-amber-50"
+                >
+                  {req}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((m) => (
+            <div
+              key={m.id}
+              className={`flex flex-col ${
+                m.role === "user" ? "items-end" : "items-start"
+              }`}
+            >
+              <div
+                className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm ${
+                  m.role === "user"
+                    ? "bg-[#1e1b4b] text-white"
+                    : "bg-amber-50/70 text-[#1e1b4b]"
+                }`}
+              >
+                {(m.parts ?? []).map((rawPart, idx) => {
+                  const part = rawPart as Record<string, unknown>;
+                  if (part.type === "text" && typeof part.text === "string") {
+                    return (
+                      <p key={idx} className="whitespace-pre-wrap leading-relaxed">
+                        {part.text}
+                      </p>
+                    );
+                  }
+
+                  if (
+                    typeof part.type === "string" &&
+                    part.type.startsWith("tool-")
+                  ) {
+                    const toolName =
+                      (part.toolName as string) ||
+                      part.type.replace(/^tool-/, "");
+                    const label = TOOL_LABELS[toolName] || toolName;
+                    const key = `${m.id}-${idx}`;
+                    const isOpen = !!expandedTools[key];
+                    const parsed = parseToolOutput(part);
+
+                    return (
+                      <div key={idx} className="my-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedTools((prev) => ({
+                              ...prev,
+                              [key]: !prev[key],
+                            }))
+                          }
+                          className="flex items-center gap-1.5 rounded-xl border border-indigo-200/70 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900/70 hover:text-[#1e1b4b]"
+                        >
+                          {isOpen ? (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          )}
+                          <span>{label}</span>
+                        </button>
+
+                        {isOpen && parsed && (
+                          <pre className="mt-1 max-h-40 overflow-auto rounded-xl bg-indigo-950 p-2 text-[11px] text-amber-100">
+                            {JSON.stringify(parsed, null, 2)}
+                          </pre>
+                        )}
+
+                        {/* Dish Cards for get_menu */}
+                        {toolName === "get_menu" &&
+                          parsed &&
+                          Array.isArray(parsed.dishes) && (
+                            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              {(parsed.dishes as Array<Record<string, unknown>>)
+                                .slice(0, 6)
+                                .map((d) => (
+                                  <div
+                                    key={String(d.id)}
+                                    className="flex flex-col justify-between rounded-2xl border border-indigo-100 bg-white p-3 shadow-xs"
+                                  >
+                                    <div>
+                                      <div className="flex items-start justify-between gap-2">
+                                        <span className="text-xs font-extrabold text-[#1e1b4b]">
+                                          {String(d.name)}
+                                        </span>
+                                        <span
+                                          className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${
+                                            d.veg_type === "veg"
+                                              ? "bg-[#10b981]"
+                                              : "bg-[#f43f5e]"
+                                          }`}
+                                          title={String(d.veg_type)}
+                                        />
+                                      </div>
+                                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-indigo-900/60">
+                                        <span className="font-bold text-[#1e1b4b]">
+                                          ₹{String(d.price)}
+                                        </span>
+                                        <span className="flex items-center gap-0.5">
+                                          <Flame className="h-3 w-3 text-[#f97316]" />
+                                          {String(d.spice_level)}/5
+                                        </span>
+                                        <span>{String(d.prep_minutes)}m</span>
+                                      </div>
+                                      {d.safe_for_user === true && (
+                                        <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-[#10b981]">
+                                          <ShieldCheck className="h-3 w-3" /> Safe for you
+                                        </span>
+                                      )}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleSend(
+                                          `Add ${String(d.name)} (${String(d.id)}) to my cart`
+                                        )
+                                      }
+                                      className="mt-2 flex items-center justify-center gap-1 rounded-xl bg-[#f97316] py-1.5 text-xs font-bold text-white hover:bg-orange-600"
+                                    >
+                                      <Plus className="h-3.5 w-3.5" /> Add
+                                    </button>
+                                  </div>
+                                ))}
+                            </div>
+                          )}
+
+                        {/* Order Preview Card */}
+                        {toolName === "preview_order" &&
+                          parsed &&
+                          typeof parsed.confirmation_id === "string" && (
+                            <div className="mt-2 rounded-2xl border-2 border-[#f97316]/40 bg-white p-3">
+                              <p className="text-xs font-extrabold text-[#1e1b4b]">
+                                Order Preview • ₹{String(parsed.total_amount)} (ETA{" "}
+                                {String(parsed.eta_minutes)} mins)
+                              </p>
+                              {parsed.requires_extra_confirmation === true && (
+                                <p className="mt-1 text-xs font-bold text-[#f43f5e]">
+                                  High-value order (&gt; ₹2,000): please confirm explicitly.
+                                </p>
+                              )}
+                              <div className="mt-2 flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSend("Yes, place order")}
+                                  className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#10b981] py-1.5 text-xs font-extrabold text-white hover:bg-emerald-600"
+                                >
+                                  <Check className="h-3.5 w-3.5" /> Yes, place order
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSend("No, change it")}
+                                  className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-indigo-200 py-1.5 text-xs font-bold text-[#1e1b4b] hover:bg-indigo-50"
+                                >
+                                  <X className="h-3.5 w-3.5" /> No, change it
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                      </div>
+                    );
+                  }
+                  return null;
+                })}
+              </div>
+            </div>
+          ))
+        )}
+
+        {isLoading && (
+          <div className="flex items-center gap-2 text-xs font-bold text-indigo-900/50">
+            <Sparkles className="h-4 w-4 animate-pulse text-[#f97316]" />
+            Genie is thinking...
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded-2xl bg-rose-50 px-3 py-2 text-xs font-bold text-[#f43f5e]">
+            {error.message || "Something went wrong. Please try again."}
+          </div>
+        )}
+      </div>
+
+      {/* Input */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSend(input);
+        }}
+        className="flex items-center gap-2 border-t border-indigo-100 p-3"
+      >
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Ask Genie to order food, swap dishes, or track your order..."
+          className="flex-1 rounded-2xl border border-indigo-200 bg-amber-50/40 px-4 py-2.5 text-sm outline-none focus:border-[#f97316]"
+        />
+        <button
+          type="submit"
+          disabled={isLoading || !input.trim()}
+          className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f97316] text-white transition hover:bg-orange-600 disabled:opacity-50"
+        >
+          <Send className="h-4 w-4" />
+        </button>
+      </form>
+    </div>
+  );
+}
