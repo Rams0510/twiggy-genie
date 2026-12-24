@@ -7,6 +7,7 @@ import {
   boolean,
   timestamp,
   jsonb,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -75,16 +76,20 @@ export const carts = pgTable("carts", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const cartItems = pgTable("cart_items", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  cartId: uuid("cart_id")
-    .references(() => carts.id, { onDelete: "cascade" })
-    .notNull(),
-  dishId: text("dish_id")
-    .references(() => dishes.id)
-    .notNull(),
-  quantity: integer("quantity").notNull(),
-});
+export const cartItems = pgTable(
+  "cart_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    cartId: uuid("cart_id")
+      .references(() => carts.id, { onDelete: "cascade" })
+      .notNull(),
+    dishId: text("dish_id")
+      .references(() => dishes.id)
+      .notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  (table) => [uniqueIndex("cart_items_cart_dish_idx").on(table.cartId, table.dishId)]
+);
 
 export const orderConfirmations = pgTable("order_confirmations", {
   id: uuid("id").defaultRandom().primaryKey(),

@@ -168,8 +168,10 @@ export default function Home() {
             onCartOrOrderUpdated={async (orderId, hadPreviewInTurn) => {
               await fetchCart(token);
               if (orderId) {
+                handlePreviewUpdated(null);
                 await fetchOrder(token, orderId);
               } else if (!hadPreviewInTurn) {
+                handlePreviewUpdated(null);
                 // Auto-preview if cart has items and model didn't call preview_order
                 const res = await fetch("/api/orders/preview", {
                   method: "POST",

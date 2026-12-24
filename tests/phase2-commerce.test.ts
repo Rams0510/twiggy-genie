@@ -317,4 +317,18 @@ describe("Phase 2: Commerce API & Guardrails", () => {
       })
     ).rejects.toThrow(/EXCEEDS_MAX_ETA/);
   });
+
+  it("merges quantities into one line per dish when adding the same dish twice", async () => {
+    await addToCart(otherUser, {
+      dish_id: safeVegDishId,
+      quantity: 1,
+      replace_cart: true,
+    });
+    const cart2 = await addToCart(otherUser, {
+      dish_id: safeVegDishId,
+      quantity: 2,
+    });
+    expect(cart2.items.length).toBe(1);
+    expect(cart2.items[0].quantity).toBe(3);
+  });
 });
