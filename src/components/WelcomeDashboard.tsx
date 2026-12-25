@@ -48,28 +48,26 @@ export function WelcomeDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#fefce8] text-[#1a0b2e]">
+    <div className="min-h-screen bg-[#FFF8EC] text-[#1F1A17]">
       {/* Top Nav */}
-      <header className="border-b border-purple-100 bg-white/90 backdrop-blur">
+      <header className="border-b border-amber-200/70 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1a0b2e] text-[#f59e0b]">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <span className="text-lg font-extrabold tracking-tight">
+            <img src="/logo.svg" alt="Twiggy Genie" className="h-9 w-9 rounded-xl" />
+            <span className="text-lg font-extrabold tracking-tight text-[#1F1A17]">
               Twiggy Genie
             </span>
           </div>
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="rounded-xl border border-purple-200 px-4 py-1.5 text-xs font-bold text-[#1a0b2e] hover:bg-purple-50"
+              className="rounded-xl border border-[#1F1A17]/20 px-4 py-1.5 text-sm font-bold text-[#1F1A17] hover:bg-amber-50"
             >
               Log in
             </Link>
             <Link
               href="/signup"
-              className="rounded-xl bg-[#f59e0b] px-4 py-1.5 text-xs font-extrabold text-[#1a0b2e] hover:bg-amber-400"
+              className="rounded-xl bg-[#D6134A] px-4 py-1.5 text-sm font-extrabold text-white hover:bg-[#b80f3e]"
             >
               Sign up
             </Link>
@@ -77,11 +75,11 @@ export function WelcomeDashboard({
         </div>
       </header>
 
-      {/* Hero: Midnight Food Bazaar */}
-      <section className="bg-[#1a0b2e] px-4 py-14 text-amber-50">
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-[#D6134A] via-[#b80f3e] to-[#1F1A17] px-4 py-14 text-[#FFF8EC]">
         <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2d1649] px-3.5 py-1 text-xs font-bold text-[#fbbf24]">
-            <Mic className="h-3.5 w-3.5 text-[#10b981]" /> Voice &amp; Chat •
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1F1A17]/40 px-3.5 py-1 text-xs font-bold text-[#FFB400]">
+            <Mic className="h-3.5 w-3.5 text-[#12824C]" /> Voice &amp; Chat •
             Powered by MCP
           </span>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
@@ -110,7 +108,7 @@ export function WelcomeDashboard({
             />
             <button
               type="submit"
-              className="flex items-center gap-1.5 rounded-xl bg-[#f59e0b] px-4 py-2.5 text-xs font-extrabold text-[#1a0b2e] hover:bg-amber-400"
+              className="flex items-center gap-1.5 rounded-xl bg-[#FFB400] px-4 py-2.5 text-sm font-extrabold text-[#1F1A17] hover:bg-amber-400"
             >
               Ask Genie <ArrowRight className="h-4 w-4" />
             </button>

@@ -296,8 +296,9 @@ export async function addToCart(user: AuthUser, rawInput: unknown) {
   }
   const projectedTotal = currentCartTotal + dish.price * input.quantity;
   if (projectedTotal > effectiveBudget) {
+    const requiresExtra = projectedTotal > HIGH_VALUE_THRESHOLD;
     throw new Error(
-      `EXCEEDS_USER_BUDGET: Projected cart total ₹${projectedTotal} exceeds effective budget of ₹${effectiveBudget}.`
+      `EXCEEDS_USER_BUDGET: Projected cart total ₹${projectedTotal} exceeds effective budget of ₹${effectiveBudget}. requires_extra_confirmation: ${requiresExtra}`
     );
   }
 

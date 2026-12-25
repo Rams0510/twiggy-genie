@@ -319,14 +319,14 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     expect(cart2.items[0].quantity).toBe(3);
   });
 
-  it("blocks addToCart when projected total exceeds effectiveBudget", async () => {
+  it("blocks addToCart when projected total exceeds effectiveBudget and flags >2000", async () => {
     await expect(
       addToCart(otherUser, {
         dish_id: safeVegDishId,
-        quantity: 1,
+        quantity: 10,
         replace_cart: true,
-        request_budget: 1,
+        request_budget: 400,
       })
-    ).rejects.toThrow(/EXCEEDS_USER_BUDGET/);
+    ).rejects.toThrow(/requires_extra_confirmation: true/);
   });
 });

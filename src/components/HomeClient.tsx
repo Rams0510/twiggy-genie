@@ -125,15 +125,13 @@ export function HomeClient({
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#fefce8]">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#FFF8EC]">
       {/* Top Profile Summary Bar */}
-      <header className="flex shrink-0 items-center justify-between border-b border-purple-100 bg-white px-4 py-3">
+      <header className="flex shrink-0 items-center justify-between border-b border-amber-200/70 bg-white px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1a0b2e] text-[#f59e0b]">
-            <Sparkles className="h-5 w-5" />
-          </div>
+          <img src="/logo.svg" alt="Twiggy Genie" className="h-9 w-9 rounded-xl" />
           <div>
-            <h1 className="text-base font-extrabold text-[#1a0b2e]">
+            <h1 className="text-base font-extrabold text-[#1F1A17]">
               Twiggy Genie
             </h1>
             <p className="hidden text-xs text-[#1a0b2e]/60 sm:block">

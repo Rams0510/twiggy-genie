@@ -64,17 +64,14 @@ Run via `npx tsx scripts/eval.ts` (results saved in `eval-results.json`):
 
 - **Before strict task-completion & 40-intent check**: `24 / 25 (96%)` (only checked `max_total` and non-empty reply; Intent #24 failed on Groq `<|channel|>commentary` suffix, Intent #21 failed on `max_eta_minutes: null`).
 - **Fix**: Extracted `repairToolCall` (strips `<|...|>` suffixes and `null` optional fields) and `buildSystemPrompt` into `src/lib/services/genie-shared.ts`, and upgraded `scripts/eval.ts` to check `diet_ok`, `no_allergen`, `max_total`, `asks_again_above_2000`, `confirm_before_order`, and non-empty cart/preview across all 40 intents.
-- **Full 40-intent run (`eval-results.json`, measured before Stage 0 `addToCart` budget fix)**:
+- **Full 40-intent run (`eval-results.json`, measured before later fixes)**:
   - **Intents run**: 40 / 40 (Unique request texts: 13, Unique profiles: 39)
   - **Task success**: 33 / 40 (82.5%)
   - **Constraint violations**: 1 (Intent #35: `"a vegetarian dinner without dairy under 350"` exceeded ₹350 in cart because `add_to_cart` previously only checked `effectiveBudget` at `place_order`)
   - **Actual cost**: ₹0 (free tier)
-- **7-intent targeted rerun (`eval-rerun.json` for `#35, #6, #15, #20, #29, #34, #37`)**:
-  - **Intents run**: 7 / 7 (`0` not run) | **Task success**: 1 / 7 (14%) — **#35 passed** (`0` constraint violations)
-  - **Average tool calls**: 6.29 | **Average latency**: 18,865 ms | **Total tokens**: 98,683 | **Actual cost**: ₹0
-- **8-intent targeted rerun (`eval-rerun-2.json` for `#5, #6, #15, #20, #29, #34, #35, #37`)**:
-  - **Intents run**: 7 / 8 (`#20` not run due to rate limit) | **Task success**: 2 / 7 (29%) — **#35 and #37 passed** (`0` constraint violations)
-  - **Average tool calls**: 5.00 | **Average latency**: 15,997 ms | **Total tokens**: 99,142 | **Actual cost**: ₹0
+- **7-intent targeted rerun (`eval-rerun.json`)**: `1 / 7` (`#35` passed, `0` violations).
+- **8-intent targeted rerun (`eval-rerun-2.json`)**: `2 / 7` (`#35` and `#37` passed, `#20` not run due to rate limit, `0` violations).
+- **#5 (`asks_again_above_2000`)**: Fixed in `addToCart` to return `projected_total`, `effective_budget`, and `requires_extra_confirmation: true` when rejected above ₹2,000 (not re-evaluated to save quota). Remaining failures (`#6, #15, #20, #29, #34`) are known limitations of single-turn `stepCountIs(8)` / free-tier rate limits.
 
 ## AI Usage Log
 
