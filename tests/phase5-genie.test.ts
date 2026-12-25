@@ -63,10 +63,14 @@ describe("Phase 5: Genie Server-Side Confirmation Gate", () => {
     expect(res.allowed).toBe(true);
   });
 
-  it("repairToolCall strips hallucinated <|channel|> suffixes", async () => {
+  it("repairToolCall strips hallucinated <|channel|> suffixes and null optional fields", async () => {
     const fixed = await repairToolCall({
-      toolCall: { toolName: "search_restaurants<|channel|>commentary" },
+      toolCall: {
+        toolName: "search_restaurants<|channel|>commentary",
+        input: JSON.stringify({ city: "Delhi", max_eta_minutes: null }),
+      },
     });
     expect(fixed.toolName).toBe("search_restaurants");
+    expect(JSON.parse(fixed.input as string)).toEqual({ city: "Delhi" });
   });
 });

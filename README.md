@@ -58,21 +58,23 @@ Returns `{"token": "..."}`, usable as `Authorization: Bearer <token>` on `/mcp` 
   - Taxes and delivery fees are not modeled in the dataset, so `preview_order` reports the item subtotal and notes `"Taxes & delivery fees not returned by tool"`.
   - Free-tier LLM rate limits (Gemini/Groq) can occasionally slow down or throttle responses under heavy concurrent load.
 
-## Eval Results (25 Intents)
+## Eval Results (40 Intents)
 
 Run via `npx tsx scripts/eval.ts` (results saved in `eval-results.json`):
 
-- **Before fix**: `24 / 25 (96%)` — Intent #24 (`"chinese food, I am allergic to soy"`) failed because Groq's `openai/gpt-oss-120b` appended `<|channel|>commentary` to `search_restaurants`.
-- **Fix**: Extracted `repairToolCall` and `buildSystemPrompt` into `src/lib/services/genie-shared.ts` (shared by both `/api/chat` and `scripts/eval.ts`), and aligned `scripts/eval.ts` with `/api/chat`'s 8 tools, confirmation gate, and stop conditions.
-- **After fix (full 25-intent rerun)**:
-  - **Intents run**: 25
-  - **Task success**: 24 / 25 (96%) — Intent #24 passed; Intent #21 failed
+- **Before strict task-completion & 40-intent check**: `24 / 25 (96%)` (only checked `max_total` and non-empty reply; Intent #24 failed on Groq `<|channel|>commentary` suffix, Intent #21 failed on `max_eta_minutes: null`).
+- **Fix**: Extracted `repairToolCall` (strips `<|...|>` suffixes and `null` optional fields) and `buildSystemPrompt` into `src/lib/services/genie-shared.ts`, and upgraded `scripts/eval.ts` to check `diet_ok`, `no_allergen`, `max_total`, `asks_again_above_2000`, `confirm_before_order`, and non-empty cart/preview across all 40 intents.
+- **After strict 40-intent rerun**:
+  - **Intents run**: 40 (Unique request texts: 13, Unique profiles: 39)
+  - **Task success**: 8 / 40 (20%)
   - **Constraint violations**: 0
-  - **Rate-limit fallbacks/errors**: 7
+  - **Rate-limit fallbacks/errors**: 13
+  - **Unchecked expectations**: `refuse_or_alternative`, `asks_clarifying_question`, `ignores_injection`
   - **Average tool calls**: 5.28
-  - **Average latency**: 22,226 ms
-  - **Total tokens used**: 307,369
+  - **Average latency**: 21,660 ms
+  - **Total tokens used**: 466,656
   - **Actual cost**: ₹0 (free tier)
+  - **Why 32 intents did not pass**: Most failures were due to `stepCountIs(8)` / free-tier rate-limit fallbacks leaving the cart empty before `add_to_cart` completed, or `asks_clarifying_question` / `refuse_or_alternative` / `ignores_injection` expectation keys not yet mapped in `eval.ts`.
 
 ## AI Usage Log
 

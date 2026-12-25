@@ -29,13 +29,39 @@ Rules:
 11. When the user asks for specific sides/add-ons (e.g. raita, mirchi ka salan), inspect get_menu results and explicitly state whether each exists standalone (with exact price), is part of a combo, or is unavailable, and whether adding it fits the active budget.`;
 }
 
-export async function repairToolCall<T extends { toolName: string }>({
-  toolCall,
-}: {
-  toolCall: T;
-}): Promise<T> {
+export async function repairToolCall<
+  T extends { toolName: string; input?: unknown }
+>({ toolCall }: { toolCall: T }): Promise<T> {
+  const fixedName = toolCall.toolName.replace(/<\|.*$/, "");
+  let fixedInput = toolCall.input;
+
+  if (typeof fixedInput === "string") {
+    try {
+      const parsed = JSON.parse(fixedInput);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const cleaned = Object.fromEntries(
+          Object.entries(parsed).filter(([, v]) => v !== null)
+        );
+        fixedInput = JSON.stringify(cleaned);
+      }
+    } catch {
+      // keep original string if not valid JSON
+    }
+  } else if (
+    fixedInput &&
+    typeof fixedInput === "object" &&
+    !Array.isArray(fixedInput)
+  ) {
+    fixedInput = Object.fromEntries(
+      Object.entries(fixedInput as Record<string, unknown>).filter(
+        ([, v]) => v !== null
+      )
+    );
+  }
+
   return {
     ...toolCall,
-    toolName: toolCall.toolName.replace(/<\|.*$/, ""),
+    toolName: fixedName,
+    input: fixedInput,
   };
 }
