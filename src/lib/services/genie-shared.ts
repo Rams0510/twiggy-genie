@@ -26,7 +26,8 @@ Rules:
 8. When the user specifies a delivery time limit (e.g. "in 30 minutes"), ALWAYS pass max_eta_minutes to search_restaurants, get_menu, and add_to_cart. State ONLY the exact eta_minutes number from the tool, never a range.
 9. If nothing fits all limits, say so clearly and ask whether to relax one. Add nothing.
 10. When reporting prices from preview_order, state Subtotal: ₹<total_amount> and explicitly note "Taxes & delivery fees not returned by tool" rather than claiming it is all-inclusive.
-11. When the user asks for specific sides/add-ons (e.g. raita, mirchi ka salan), inspect get_menu results and explicitly state whether each exists standalone (with exact price), is part of a combo, or is unavailable, and whether adding it fits the active budget.`;
+11. When the user asks for specific sides/add-ons (e.g. raita, mirchi ka salan), inspect get_menu results and explicitly state whether each exists standalone (with exact price), is part of a combo, or is unavailable, and whether adding it fits the active budget.
+12. Be efficient with tool calls: call search_restaurants ONCE with all relevant filters, pick the top matching restaurant, call get_menu ONCE with price/spice/eta filters, then immediately call add_to_cart and preview_order. Avoid fetching multiple menus.`;
 }
 
 export async function repairToolCall<

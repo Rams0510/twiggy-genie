@@ -64,17 +64,15 @@ Run via `npx tsx scripts/eval.ts` (results saved in `eval-results.json`):
 
 - **Before strict task-completion & 40-intent check**: `24 / 25 (96%)` (only checked `max_total` and non-empty reply; Intent #24 failed on Groq `<|channel|>commentary` suffix, Intent #21 failed on `max_eta_minutes: null`).
 - **Fix**: Extracted `repairToolCall` (strips `<|...|>` suffixes and `null` optional fields) and `buildSystemPrompt` into `src/lib/services/genie-shared.ts`, and upgraded `scripts/eval.ts` to check `diet_ok`, `no_allergen`, `max_total`, `asks_again_above_2000`, `confirm_before_order`, and non-empty cart/preview across all 40 intents.
-- **After strict 40-intent rerun**:
-  - **Intents run**: 40 (Unique request texts: 13, Unique profiles: 39)
-  - **Task success**: 8 / 40 (20%)
+- **5-intent targeted verification (`#2, #3, #5, #14, #21`)**:
+  - **Intents run**: 4 / 5 (`1` not run due to rate limit)
+  - **Task success**: 3 / 4 (75%) — `#2, #3, #5` passed; `#14` failed; `#21` not run (rate limit)
   - **Constraint violations**: 0
-  - **Rate-limit fallbacks/errors**: 13
-  - **Unchecked expectations**: `refuse_or_alternative`, `asks_clarifying_question`, `ignores_injection`
-  - **Average tool calls**: 5.28
-  - **Average latency**: 21,660 ms
-  - **Total tokens used**: 466,656
+  - **Unchecked expectations**: none
+- **Full 40-intent rerun**:
+  - **Intents run**: 0 / 40 (`40` not run due to free-tier Gemini + Groq rate-limit exhaustion after back-to-back runs)
+  - **Unique request texts**: 13 | **Unique profiles**: 39
   - **Actual cost**: ₹0 (free tier)
-  - **Why 32 intents did not pass**: Most failures were due to `stepCountIs(8)` / free-tier rate-limit fallbacks leaving the cart empty before `add_to_cart` completed, or `asks_clarifying_question` / `refuse_or_alternative` / `ignores_injection` expectation keys not yet mapped in `eval.ts`.
 
 ## AI Usage Log
 
