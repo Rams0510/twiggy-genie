@@ -28,3 +28,11 @@ flowchart LR
 - **Stateless Streamable HTTP `/mcp`**: Works cleanly on Vercel serverless functions without sticky sessions.
 - **Code-enforced guardrails**: Diet, allergen, closed-restaurant, budget, ETA, and confirmation-ID checks live in `commerce.ts` and `confirmation-gate.ts`, never relying solely on LLM prompts.
 - **Prompt injection defense**: Restaurant/dish text is sanitized (`sanitizeUntrustedText`) and tagged as untrusted data.
+
+## Why the Confirmation ID Lives in Code
+- Storing `order_confirmations` in Postgres with a SHA-256 `cart_hash`, 10-minute `expires_at`, and single-use `used` flag ensures no LLM or MCP client can bypass `preview_order`, reuse an old confirmation, or place an order after the cart has changed.
+- `place_order` is also gated server-side in `/api/chat` (`hasUserConfirmedAfterPreview`) so it cannot execute until `preview_order` was shown in an earlier turn and the user explicitly replied with confirmation.
+
+## How the Agent Decides to Ask vs. Act
+- **Act**: When the user's intent has enough constraints (dish/cuisine, or clear edits like `"make it two"`), the agent immediately searches, filters by diet/allergens/budget/ETA, updates the cart, and calls `preview_order`.
+- **Ask**: The agent asks at most **one** clarifying question when the request is genuinely ambiguous (e.g. no cuisine/dish specified), and **always** asks for explicit `"yes"` after `preview_order` (plus a second confirmation if total > ₹2,000).

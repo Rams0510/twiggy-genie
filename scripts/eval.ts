@@ -31,6 +31,7 @@ interface EvalRecord {
   text: string;
   success: boolean;
   constraint_violation: boolean;
+  rate_limit_error: boolean;
   tool_calls: number;
   latency_ms: number;
   tokens: number;
@@ -60,6 +61,7 @@ async function main() {
     let toolCalls = 0;
     let tokens = 0;
     let violation = false;
+    let rateLimitErr = false;
     let success = false;
     let errMsg: string | undefined;
 
@@ -138,13 +140,19 @@ async function main() {
           tools,
           stopWhen: stepCountIs(6),
         });
-      } catch {
+      } catch (e1) {
+        const msg1 = e1 instanceof Error ? e1.message : String(e1);
+        if (/429|rate|quota|resource_exhausted/i.test(msg1)) rateLimitErr = true;
         resp = await generateText({
           model: groq(groqModel),
           system,
           prompt: intent.text,
           tools,
           stopWhen: stepCountIs(6),
+          experimental_repairToolCall: async ({ toolCall }) => ({
+            ...toolCall,
+            toolName: toolCall.toolName.replace(/<\|.*$/, ""),
+          }),
         });
       }
 
@@ -163,6 +171,7 @@ async function main() {
       text: intent.text,
       success,
       constraint_violation: violation,
+      rate_limit_error: rateLimitErr,
       tool_calls: toolCalls,
       latency_ms: Date.now() - start,
       tokens,
@@ -177,6 +186,7 @@ async function main() {
   const total = results.length;
   const passed = results.filter((r) => r.success).length;
   const violations = results.filter((r) => r.constraint_violation).length;
+  const rateLimits = results.filter((r) => r.rate_limit_error).length;
   const avgTools = (results.reduce((s, r) => s + r.tool_calls, 0) / total).toFixed(2);
   const avgLatency = Math.round(results.reduce((s, r) => s + r.latency_ms, 0) / total);
   const totalTokens = results.reduce((s, r) => s + r.tokens, 0);
@@ -185,6 +195,7 @@ async function main() {
   console.log(`Intents run: ${total}`);
   console.log(`Task success: ${passed}/${total} (${Math.round((passed / total) * 100)}%)`);
   console.log(`Constraint violations: ${violations}`);
+  console.log(`Rate-limit fallbacks/errors: ${rateLimits}`);
   console.log(`Avg tool calls: ${avgTools}`);
   console.log(`Avg latency: ${avgLatency} ms`);
   console.log(`Total tokens: ${totalTokens} (Actual cost: ₹0)`);

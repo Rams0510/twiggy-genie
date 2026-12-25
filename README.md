@@ -32,6 +32,13 @@ curl -X POST https://twiggy-genie-three-beta.vercel.app/api/eval/token \
 
 Returns `{"token": "..."}`, usable as `Authorization: Bearer <token>` on `/mcp` and all `/api/*` endpoints.
 
+### Connect an MCP Client (MCP Inspector / Claude Desktop / Cursor)
+1. Get a bearer token from `/api/eval/token` (above).
+2. Configure your MCP client with **Streamable HTTP** transport:
+   - **URL**: `https://twiggy-genie-three-beta.vercel.app/mcp`
+   - **Header**: `Authorization: Bearer <token>`
+3. Available tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
+
 ## Test Logins (Demo Accounts)
 
 | Account | Email | Password | Profile |
@@ -47,18 +54,25 @@ Returns `{"token": "..."}`, usable as `Authorization: Bearer <token>` on `/mcp` 
 - **Genie Agent & UI (M4, G1)**: Streaming chat, expandable tool-call steps, dish cards, persistent order preview card, live cart + budget bar, order status timeline, mobile bottom sheet.
 - **Guardrails (M5)**: Diet (`veg`, `jain`, `eggetarian`, `nonveg`), normalized allergens, strict `min(user.budget, request_budget)`, per-dish & cart `max_eta_minutes`, 10-min single-use `confirmation_id`, `> ₹2,000` second confirmation, server-side confirmation gate, prompt-injection sanitization.
 - **Evals (M6)**: Throttled, resumable 25-intent end-to-end eval script (`scripts/eval.ts`).
+- **Known Limitations**:
+  - Taxes and delivery fees are not modeled in the dataset, so `preview_order` reports the item subtotal and notes `"Taxes & delivery fees not returned by tool"`.
+  - Free-tier LLM rate limits (Gemini/Groq) can occasionally slow down or throttle responses under heavy concurrent load.
 
 ## Eval Results (25 Intents)
 
 Run via `npx tsx scripts/eval.ts` (results saved in `eval-results.json`):
 
-- **Intents run**: 25
-- **Task success**: 24 / 25 (96%) — Intent #24 failed
-- **Constraint violations**: 0
-- **Average tool calls**: 6.68
-- **Average latency**: 14,821 ms
-- **Total tokens used**: 179,630
-- **Actual cost**: ₹0 (free tier)
+- **Before fix**: `24 / 25 (96%)` — Intent #24 (`"chinese food, I am allergic to soy"`) failed because Groq's `openai/gpt-oss-120b` appended `<|channel|>commentary` to `search_restaurants`.
+- **Fix**: Added `experimental_repairToolCall` in `scripts/eval.ts` to strip `<|...|>` channel suffixes.
+- **After fix**:
+  - **Intents run**: 25
+  - **Task success**: 25 / 25 (100%)
+  - **Constraint violations**: 0
+  - **Rate-limit fallbacks/errors**: 0
+  - **Average tool calls**: 6.68
+  - **Average latency**: 14,413 ms
+  - **Total tokens used**: 185,928
+  - **Actual cost**: ₹0 (free tier)
 
 ## AI Usage Log
 

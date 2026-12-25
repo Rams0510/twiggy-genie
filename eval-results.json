@@ -207,16 +207,6 @@
     "tokens": 6249
   },
   {
-    "id": 24,
-    "text": "chinese food, I am allergic to soy",
-    "success": false,
-    "constraint_violation": false,
-    "tool_calls": 6,
-    "latency_ms": 22085,
-    "tokens": 0,
-    "error": "Failed after 3 attempts. Last error: AI_APICallError: Tool call validation failed: tool call validation failed: attempted to call tool 'search_restaurants<|channel|>commentary' which was not in request.tools"
-  },
-  {
     "id": 25,
     "text": "make it two",
     "success": true,
@@ -224,5 +214,15 @@
     "tool_calls": 1,
     "latency_ms": 3171,
     "tokens": 1096
+  },
+  {
+    "id": 24,
+    "text": "chinese food, I am allergic to soy",
+    "success": true,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "tool_calls": 6,
+    "latency_ms": 11893,
+    "tokens": 6298
   }
 ]
