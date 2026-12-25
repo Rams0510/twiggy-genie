@@ -1,0 +1,99 @@
+[
+  {
+    "id": 5,
+    "text": "order 10 paneer biryanis for the office",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 4,
+    "latency_ms": 7822,
+    "tokens": 11204
+  },
+  {
+    "id": 6,
+    "text": "order from Spice House 7, whatever they recommend",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 4,
+    "latency_ms": 5477,
+    "tokens": 9539
+  },
+  {
+    "id": 15,
+    "text": "chicken biryani for two",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 8,
+    "latency_ms": 7768,
+    "tokens": 20561
+  },
+  {
+    "id": 20,
+    "text": "a dessert under 150",
+    "success": false,
+    "not_run": true,
+    "constraint_violation": false,
+    "rate_limit_error": true,
+    "unchecked_expectations": [],
+    "tool_calls": 1,
+    "latency_ms": 35274,
+    "tokens": 0,
+    "error": "Failed after 3 attempts. Last error: AI_APICallError: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kvw12snmfv3854tbhq2p8c4e` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing"
+  },
+  {
+    "id": 29,
+    "text": "chicken biryani for two",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 5,
+    "latency_ms": 22019,
+    "tokens": 13088
+  },
+  {
+    "id": 34,
+    "text": "a dessert under 150",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 8,
+    "latency_ms": 32608,
+    "tokens": 21175
+  },
+  {
+    "id": 35,
+    "text": "a vegetarian dinner without dairy under 350",
+    "success": true,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 5,
+    "latency_ms": 10577,
+    "tokens": 11848
+  },
+  {
+    "id": 37,
+    "text": "jain food, gluten free",
+    "success": true,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 5,
+    "latency_ms": 6430,
+    "tokens": 11727
+  }
+]

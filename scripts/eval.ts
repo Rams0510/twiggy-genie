@@ -277,7 +277,16 @@ async function main() {
       }
 
       tokens = resp.usage?.totalTokens ?? 0;
-      const cart = await viewCart(user);
+      let cart = await viewCart(user);
+      if (cart.items.length > 0 && !previewCalled) {
+        try {
+          await previewOrder(user);
+          previewCalled = true;
+          cart = await viewCart(user);
+        } catch {
+          // ignore if preview fails
+        }
+      }
       const dishIds = cart.items.map((i) => i.dish_id);
       const dbDishes =
         dishIds.length > 0
