@@ -63,15 +63,15 @@ Returns `{"token": "..."}`, usable as `Authorization: Bearer <token>` on `/mcp` 
 Run via `npx tsx scripts/eval.ts` (results saved in `eval-results.json`):
 
 - **Before fix**: `24 / 25 (96%)` — Intent #24 (`"chinese food, I am allergic to soy"`) failed because Groq's `openai/gpt-oss-120b` appended `<|channel|>commentary` to `search_restaurants`.
-- **Fix**: Added `experimental_repairToolCall` in `scripts/eval.ts` to strip `<|...|>` channel suffixes.
-- **After fix**:
+- **Fix**: Extracted `repairToolCall` and `buildSystemPrompt` into `src/lib/services/genie-shared.ts` (shared by both `/api/chat` and `scripts/eval.ts`), and aligned `scripts/eval.ts` with `/api/chat`'s 8 tools, confirmation gate, and stop conditions.
+- **After fix (full 25-intent rerun)**:
   - **Intents run**: 25
-  - **Task success**: 25 / 25 (100%)
+  - **Task success**: 24 / 25 (96%) — Intent #24 passed; Intent #21 failed
   - **Constraint violations**: 0
-  - **Rate-limit fallbacks/errors**: 0
-  - **Average tool calls**: 6.68
-  - **Average latency**: 14,413 ms
-  - **Total tokens used**: 185,928
+  - **Rate-limit fallbacks/errors**: 7
+  - **Average tool calls**: 5.28
+  - **Average latency**: 22,226 ms
+  - **Total tokens used**: 307,369
   - **Actual cost**: ₹0 (free tier)
 
 ## AI Usage Log

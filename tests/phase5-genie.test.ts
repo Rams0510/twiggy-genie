@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { hasUserConfirmedAfterPreview } from "@/lib/services/confirmation-gate";
+import { repairToolCall } from "@/lib/services/genie-shared";
 
 describe("Phase 5: Genie Server-Side Confirmation Gate", () => {
   const confId = "11111111-1111-4111-8111-111111111111";
@@ -60,5 +61,12 @@ describe("Phase 5: Genie Server-Side Confirmation Gate", () => {
       confId
     );
     expect(res.allowed).toBe(true);
+  });
+
+  it("repairToolCall strips hallucinated <|channel|> suffixes", async () => {
+    const fixed = await repairToolCall({
+      toolCall: { toolName: "search_restaurants<|channel|>commentary" },
+    });
+    expect(fixed.toolName).toBe("search_restaurants");
   });
 });
