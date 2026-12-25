@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import {
@@ -13,6 +13,10 @@ import {
   Plus,
   Check,
   X,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
 export interface PreviewData {
@@ -27,6 +31,8 @@ export interface PreviewData {
 interface GenieChatProps {
   token: string;
   userName: string;
+  initialPrompt?: string | null;
+  onInitialPromptConsumed?: () => void;
   pendingPreview: PreviewData | null;
   onPreviewUpdated: (preview: PreviewData | null) => void;
   onCartOrOrderUpdated: (orderId?: string, hadPreviewInTurn?: boolean) => void;
@@ -98,12 +104,19 @@ function parseToolOutput(part: Record<string, unknown>): Record<string, unknown>
 export function GenieChat({
   token,
   userName,
+  initialPrompt,
+  onInitialPromptConsumed,
   pendingPreview,
   onPreviewUpdated,
   onCartOrOrderUpdated,
 }: GenieChatProps) {
   const [input, setInput] = useState("");
   const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
+  const [listening, setListening] = useState(false);
+  const [voiceLang, setVoiceLang] = useState<"en-IN" | "hi-IN">("en-IN");
+  const [muted, setMuted] = useState(false);
+  const [voiceTranscript, setVoiceTranscript] = useState("");
+  const sentInitialRef = useRef(false);
 
   const transport = useMemo(
     () =>
@@ -121,8 +134,12 @@ export function GenieChat({
     onFinish: ({ message }) => {
       let placedOrderId: string | undefined;
       let hadPreviewInTurn = false;
+      let replyText = "";
       for (const p of message.parts ?? []) {
         const part = p as Record<string, unknown>;
+        if (part.type === "text" && typeof part.text === "string") {
+          replyText += part.text + " ";
+        }
         const toolName = String(part.toolName ?? part.type ?? "");
         if (toolName.includes("place_order")) {
           const parsed = parseToolOutput(part);
@@ -139,11 +156,65 @@ export function GenieChat({
           }
         }
       }
+      if (!muted && replyText.trim() && typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(replyText.trim().slice(0, 300));
+        utter.lang = voiceLang;
+        window.speechSynthesis.speak(utter);
+      }
       onCartOrOrderUpdated(placedOrderId, hadPreviewInTurn);
     },
   });
 
   const isLoading = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    if (initialPrompt && !sentInitialRef.current && !isLoading) {
+      sentInitialRef.current = true;
+      sendMessage({ text: initialPrompt });
+      onInitialPromptConsumed?.();
+    }
+  }, [initialPrompt, isLoading, sendMessage, onInitialPromptConsumed]);
+
+  function toggleVoice() {
+    if (typeof window === "undefined") return;
+    const SpeechRec =
+      (window as unknown as Record<string, unknown>).SpeechRecognition ||
+      (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setVoiceTranscript("Voice input not supported in this browser; please type.");
+      return;
+    }
+    if (listening) {
+      setListening(false);
+      return;
+    }
+    const rec = new (SpeechRec as new () => {
+      lang: string;
+      interimResults: boolean;
+      onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+      onerror: () => void;
+      onend: () => void;
+      start: () => void;
+    })();
+    rec.lang = voiceLang;
+    rec.interimResults = true;
+    setListening(true);
+    setVoiceTranscript("Listening...");
+    rec.onresult = (e) => {
+      const text = e.results[0]?.[0]?.transcript ?? "";
+      setVoiceTranscript(text);
+      setInput(text);
+    };
+    rec.onerror = () => {
+      setListening(false);
+      setVoiceTranscript("Could not hear clearly; try typing.");
+    };
+    rec.onend = () => {
+      setListening(false);
+    };
+    rec.start();
+  }
 
   function handleSend(text: string) {
     const trimmed = text.trim();
@@ -382,6 +453,15 @@ export function GenieChat({
         </div>
       )}
 
+      {voiceTranscript && (
+        <div className="mx-3 mb-1 flex items-center justify-between rounded-xl bg-purple-50 px-3 py-1 text-[11px] font-semibold text-[#1a0b2e]">
+          <span>Mic: {voiceTranscript}</span>
+          <button type="button" onClick={() => setVoiceTranscript("")} className="text-purple-500">
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
+
       {/* Input */}
       <form
         onSubmit={(e) => {
@@ -390,12 +470,45 @@ export function GenieChat({
         }}
         className="flex items-center gap-2 border-t border-indigo-100 p-3"
       >
+        <button
+          type="button"
+          onClick={() => setVoiceLang((l) => (l === "en-IN" ? "hi-IN" : "en-IN"))}
+          title="Switch voice language (English / Hindi)"
+          className="rounded-xl border border-purple-200 px-2 py-2 text-[11px] font-extrabold text-[#1a0b2e] hover:bg-purple-50"
+        >
+          {voiceLang === "en-IN" ? "EN" : "HI"}
+        </button>
+        <button
+          type="button"
+          onClick={toggleVoice}
+          title="Voice input"
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition ${
+            listening
+              ? "border-rose-300 bg-rose-50 text-rose-600"
+              : "border-purple-200 text-[#1a0b2e] hover:bg-purple-50"
+          }`}
+        >
+          {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMuted((m) => !m);
+            if (!muted && typeof window !== "undefined" && "speechSynthesis" in window) {
+              window.speechSynthesis.cancel();
+            }
+          }}
+          title={muted ? "Unmute spoken replies" : "Mute spoken replies"}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-purple-200 text-[#1a0b2e] hover:bg-purple-50"
+        >
+          {muted ? <VolumeX className="h-4 w-4 text-rose-500" /> : <Volume2 className="h-4 w-4" />}
+        </button>
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask Genie to order food, swap dishes, or track your order..."
-          className="flex-1 rounded-2xl border border-indigo-200 bg-amber-50/40 px-4 py-2.5 text-sm outline-none focus:border-[#f97316]"
+          placeholder="Ask Genie or tap the mic (English / Hindi / Hinglish)..."
+          className="flex-1 rounded-2xl border border-indigo-200 bg-amber-50/40 px-4 py-2.5 text-sm outline-none focus:border-[#f59e0b]"
         />
         <button
           type="submit"
