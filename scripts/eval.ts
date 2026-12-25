@@ -58,7 +58,11 @@ interface EvalRecord {
   error?: string;
 }
 
-const RESULTS_PATH = path.join(process.cwd(), "eval-results.json");
+const outArg = process.argv.find((a) => a.startsWith("--out="));
+const RESULTS_PATH = path.join(
+  process.cwd(),
+  outArg ? outArg.replace("--out=", "") : "eval-results.json"
+);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const KNOWN_EXPECT_KEYS = new Set([

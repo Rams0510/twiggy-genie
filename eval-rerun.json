@@ -1,0 +1,86 @@
+[
+  {
+    "id": 6,
+    "text": "order from Spice House 7, whatever they recommend",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 3,
+    "latency_ms": 5998,
+    "tokens": 7456
+  },
+  {
+    "id": 15,
+    "text": "chicken biryani for two",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 6,
+    "latency_ms": 21572,
+    "tokens": 16309
+  },
+  {
+    "id": 20,
+    "text": "a dessert under 150",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 8,
+    "latency_ms": 22148,
+    "tokens": 21811
+  },
+  {
+    "id": 29,
+    "text": "chicken biryani for two",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 5,
+    "latency_ms": 22537,
+    "tokens": 12910
+  },
+  {
+    "id": 34,
+    "text": "a dessert under 150",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 8,
+    "latency_ms": 19593,
+    "tokens": 18088
+  },
+  {
+    "id": 35,
+    "text": "a vegetarian dinner without dairy under 350",
+    "success": true,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": false,
+    "unchecked_expectations": [],
+    "tool_calls": 5,
+    "latency_ms": 7760,
+    "tokens": 11679
+  },
+  {
+    "id": 37,
+    "text": "jain food, gluten free",
+    "success": false,
+    "not_run": false,
+    "constraint_violation": false,
+    "rate_limit_error": true,
+    "unchecked_expectations": [],
+    "tool_calls": 9,
+    "latency_ms": 32446,
+    "tokens": 10430
+  }
+]

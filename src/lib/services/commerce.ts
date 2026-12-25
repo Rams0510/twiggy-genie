@@ -272,6 +272,35 @@ export async function addToCart(user: AuthUser, rawInput: unknown) {
     );
   }
 
+  // Enforce effectiveBudget at add_to_cart
+  const effectiveBudget =
+    input.request_budget !== undefined && cart?.requestBudget != null
+      ? Math.min(user.budget, input.request_budget, cart.requestBudget)
+      : input.request_budget !== undefined
+      ? Math.min(user.budget, input.request_budget)
+      : cart?.requestBudget != null
+      ? Math.min(user.budget, cart.requestBudget)
+      : user.budget;
+
+  let currentCartTotal = 0;
+  if (cart && cart.restaurantId === restaurant.id && !input.replace_cart) {
+    const existingRows = await db
+      .select({ quantity: cartItems.quantity, price: dishes.price })
+      .from(cartItems)
+      .innerJoin(dishes, eq(cartItems.dishId, dishes.id))
+      .where(eq(cartItems.cartId, cart.id));
+    currentCartTotal = existingRows.reduce(
+      (sum, r) => sum + r.price * r.quantity,
+      0
+    );
+  }
+  const projectedTotal = currentCartTotal + dish.price * input.quantity;
+  if (projectedTotal > effectiveBudget) {
+    throw new Error(
+      `EXCEEDS_USER_BUDGET: Projected cart total ₹${projectedTotal} exceeds effective budget of ₹${effectiveBudget}.`
+    );
+  }
+
   if (!cart) {
     [cart] = await db
       .insert(carts)

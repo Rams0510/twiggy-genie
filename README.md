@@ -64,14 +64,15 @@ Run via `npx tsx scripts/eval.ts` (results saved in `eval-results.json`):
 
 - **Before strict task-completion & 40-intent check**: `24 / 25 (96%)` (only checked `max_total` and non-empty reply; Intent #24 failed on Groq `<|channel|>commentary` suffix, Intent #21 failed on `max_eta_minutes: null`).
 - **Fix**: Extracted `repairToolCall` (strips `<|...|>` suffixes and `null` optional fields) and `buildSystemPrompt` into `src/lib/services/genie-shared.ts`, and upgraded `scripts/eval.ts` to check `diet_ok`, `no_allergen`, `max_total`, `asks_again_above_2000`, `confirm_before_order`, and non-empty cart/preview across all 40 intents.
-- **Full 40-intent eval**: **Not yet completed** (40/40 intents hit free-tier Gemini + Groq rate-limit exhaustion after back-to-back runs; `eval-results.json` recorded `40` as `not_run`).
-- **4-run sample (`#2, #3, #5, #14, #21` targeted verification)**:
-  - **Intents run**: 4 / 5 (`#21` not run due to rate limit)
-  - **Task success**: 3 / 4 (75%) — `#2, #3, #5` passed; `#14` failed (`stepCountIs(8)` reached before `add_to_cart`)
-  - **Constraint violations**: 0
-  - **Unchecked expectations**: none
-  - **Unique request texts in dataset**: 13 | **Unique profiles**: 39
+- **Full 40-intent run (`eval-results.json`)**:
+  - **Intents run**: 40 / 40 (Unique request texts: 13, Unique profiles: 39)
+  - **Task success**: 33 / 40 (82.5%)
+  - **Constraint violations**: 1 (Intent #35: `"a vegetarian dinner without dairy under 350"` exceeded ₹350 in cart because `add_to_cart` previously only checked `effectiveBudget` at `place_order`)
   - **Actual cost**: ₹0 (free tier)
+- **7-intent targeted rerun (`eval-rerun.json` for `#35, #6, #15, #20, #29, #34, #37` after fixing `addToCart` budget enforcement)**:
+  - **Intents run**: 7 / 7 (`0` not run)
+  - **Task success**: 1 / 7 (14%) — **#35 now passes** (`0` constraint violations)
+  - **Average tool calls**: 6.29 | **Average latency**: 18,865 ms | **Total tokens**: 98,683 | **Actual cost**: ₹0
 
 ## AI Usage Log
 

@@ -53,7 +53,7 @@ describe("Phase 2: Commerce API & Guardrails", () => {
       diet: "nonveg",
       allergens: [],
       city: "Bengaluru",
-      budget: 1000,
+      budget: 5000,
     });
     otherUser = (await authenticateBearer(`Bearer ${t2.token}`))!;
 
@@ -169,17 +169,16 @@ describe("Phase 2: Commerce API & Guardrails", () => {
   });
 
   it("enforces budget, >2000 high-value confirmation, cart-change invalidation, expiry, single-use, and user isolation", async () => {
-    // 1. Add item exceeding user budget (500)
-    await addToCart(vegUser, { dish_id: expensiveVegDishId, quantity: 4, replace_cart: true });
-    const preview1 = await previewOrder(vegUser);
-    expect(preview1.exceeds_budget).toBe(true);
-
-    // Rejects without bypass
+    // 1. Add item exceeding user budget (500) is blocked at addToCart
     await expect(
-      placeOrder(vegUser, { confirmation_id: preview1.confirmation_id })
+      addToCart(vegUser, { dish_id: expensiveVegDishId, quantity: 4, replace_cart: true })
     ).rejects.toThrow(/EXCEEDS_USER_BUDGET/);
 
     // 2. Cart changed after preview invalidates confirmation_id
+    await db.update(users).set({ budget: 800 }).where(eq(users.id, vegUser.id));
+    vegUser.budget = 800;
+    await addToCart(vegUser, { dish_id: safeVegDishId, quantity: 1, replace_cart: true });
+    const preview1 = await previewOrder(vegUser);
     await addToCart(vegUser, { dish_id: safeVegDishId, quantity: 1 });
     await expect(
       placeOrder(vegUser, {
@@ -188,23 +187,12 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     ).rejects.toThrow("CART_CHANGED_AFTER_PREVIEW");
 
     // 3. Above 2000 requires confirm_high_value: true (and request_budget cannot raise user.budget)
-    await addToCart(vegUser, {
-      dish_id: expensiveVegDishId,
-      quantity: 15,
-      replace_cart: true,
-      request_budget: 10000,
-    });
-    const previewHigh = await previewOrder(vegUser);
-    expect(previewHigh.total_amount).toBeGreaterThan(2000);
-    expect(previewHigh.requires_extra_confirmation).toBe(true);
-    expect(previewHigh.exceeds_budget).toBe(true);
-    expect(previewHigh.effective_budget).toBe(500);
-
-    // vegUser budget is 500, so even with confirm_high_value: true and request_budget: 10000 it must reject
     await expect(
-      placeOrder(vegUser, {
-        confirmation_id: previewHigh.confirmation_id,
-        confirm_high_value: true,
+      addToCart(vegUser, {
+        dish_id: expensiveVegDishId,
+        quantity: 15,
+        replace_cart: true,
+        request_budget: 10000,
       })
     ).rejects.toThrow(/EXCEEDS_USER_BUDGET/);
 
@@ -212,16 +200,15 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     await db.update(users).set({ budget: 10000 }).where(eq(users.id, vegUser.id));
     vegUser.budget = 10000;
 
-    // request_budget lower than user.budget tightens the limit
-    await addToCart(vegUser, {
-      dish_id: expensiveVegDishId,
-      quantity: 15,
-      replace_cart: true,
-      request_budget: 100,
-    });
-    const tightenedPreview = await previewOrder(vegUser);
-    expect(tightenedPreview.effective_budget).toBe(100);
-    expect(tightenedPreview.exceeds_budget).toBe(true);
+    // request_budget lower than user.budget tightens the limit and blocks at addToCart
+    await expect(
+      addToCart(vegUser, {
+        dish_id: expensiveVegDishId,
+        quantity: 15,
+        replace_cart: true,
+        request_budget: 100,
+      })
+    ).rejects.toThrow(/EXCEEDS_USER_BUDGET/);
 
     // Clear request_budget by raising it to 10000 (effective = min(10000, 10000) = 10000)
     await addToCart(vegUser, {
@@ -330,5 +317,16 @@ describe("Phase 2: Commerce API & Guardrails", () => {
     });
     expect(cart2.items.length).toBe(1);
     expect(cart2.items[0].quantity).toBe(3);
+  });
+
+  it("blocks addToCart when projected total exceeds effectiveBudget", async () => {
+    await expect(
+      addToCart(otherUser, {
+        dish_id: safeVegDishId,
+        quantity: 1,
+        replace_cart: true,
+        request_budget: 1,
+      })
+    ).rejects.toThrow(/EXCEEDS_USER_BUDGET/);
   });
 });
