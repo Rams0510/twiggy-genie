@@ -26,7 +26,8 @@
   --color-purple-950: #1C1917;
 }
 h1, h2, h3 { font-family: var(--font-jakarta), system-ui, sans-serif; letter-spacing: -0.02em; }
-h1 { font-size: clamp(2.25rem, 6vw, 4.25rem) !important; line-height: 1.08 !important; }
+section h1 { font-size: clamp(2.25rem, 5vw, 3.75rem) !important; line-height: 1.1 !important; }
+html { font-size: 17px; }
 button { transition: transform .2s, box-shadow .2s, background-color .2s, border-color .2s; }
 button:hover:not(:disabled) { transform: translateY(-2px); }
 button.rounded-2xl:hover:not(:disabled) { box-shadow: 0 14px 30px -14px rgba(232, 85, 62, .45); }

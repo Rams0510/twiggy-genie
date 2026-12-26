@@ -127,7 +127,7 @@ export function HomeClient({
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#FFF9F2]">
       {/* Top Profile Summary Bar */}
-      <header className="flex shrink-0 items-center justify-between border-b border-amber-200/70 bg-white px-4 py-3">
+      <header className="flex shrink-0 items-center justify-between border-b border-amber-200/70 bg-white px-4 py-2">
         <div className="flex items-center gap-2.5">
           <img src="/logo.svg" alt="Twiggy Genie" className="h-9 w-9 rounded-xl" />
           <div>
@@ -149,6 +149,11 @@ export function HomeClient({
             </p>
           </div>
         </div>
+
+        <nav className="ml-3 mr-auto flex shrink-0 gap-1.5 text-sm font-bold">
+          <span className="hidden rounded-full bg-[#E8553E] px-4 py-1.5 text-white sm:inline">Genie chat</span>
+          <a href="/explore" className="rounded-full border border-stone-300 px-4 py-1.5 hover:bg-amber-50">Explore food</a>
+        </nav>
 
         <div className="flex items-center gap-2">
           <button
@@ -174,10 +179,6 @@ export function HomeClient({
           </button>
         </div>
       </header>
-      <nav className="flex shrink-0 gap-2 border-b border-stone-200 bg-white px-4 py-2 text-sm font-bold">
-        <span className="rounded-full bg-[#E8553E] px-4 py-1.5 text-white">Genie chat</span>
-        <a href="/explore" className="rounded-full border border-stone-200 px-4 py-1.5 hover:bg-amber-50">Explore food</a>
-      </nav>
 
       {/* Main Layout: Chat center + Cart/Tracker right */}
       <main className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 gap-4 overflow-hidden p-4">
