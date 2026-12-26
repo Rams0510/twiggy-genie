@@ -17,6 +17,11 @@ import {
   MicOff,
   Volume2,
   VolumeX,
+  Trash2,
+  Wallet,
+  Timer,
+  Dices,
+  ShoppingBag,
 } from "lucide-react";
 
 export interface PreviewData {
@@ -43,6 +48,15 @@ const EXAMPLE_REQUESTS = [
   "Show me top-rated vegetarian restaurants near me",
   "I want a Jain-friendly dinner without dairy",
   "What's in my cart right now?",
+];
+
+const QUICK_ACTIONS = [
+  { label: "Something spicy", prompt: "Order something spicy", Icon: Flame, color: "text-[#D6134A]" },
+  { label: "Under ₹300", prompt: "Order something tasty under ₹300", Icon: Wallet, color: "text-[#12824C]" },
+  { label: "In 30 mins", prompt: "Order something that arrives in 30 minutes", Icon: Timer, color: "text-blue-600" },
+  { label: "Surprise me", prompt: "Surprise me with a top-rated dish within my budget", Icon: Dices, color: "text-purple-600" },
+  { label: "My cart", prompt: "What's in my cart right now?", Icon: ShoppingBag, color: "text-[#b45309]" },
+  { label: "Clear cart", prompt: "clear my cart", Icon: Trash2, color: "text-rose-600" },
 ];
 
 const TOOL_LABELS: Record<string, string> = {
@@ -260,8 +274,8 @@ export function GenieChat({
             >
               <div
                 className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm ${m.role === "user"
-                    ? "bg-[#1e1b4b] text-white"
-                    : "bg-amber-50/70 text-[#1e1b4b]"
+                  ? "bg-[#1e1b4b] text-white"
+                  : "bg-amber-50/70 text-[#1e1b4b]"
                   }`}
               >
                 {/* Tool-call steps rendered ABOVE the text reply */}
@@ -328,8 +342,8 @@ export function GenieChat({
                                         </span>
                                         <span
                                           className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${d.veg_type === "veg"
-                                              ? "bg-[#10b981]"
-                                              : "bg-[#f43f5e]"
+                                            ? "bg-[#10b981]"
+                                            : "bg-[#f43f5e]"
                                             }`}
                                           title={String(d.veg_type)}
                                         />
@@ -462,13 +476,32 @@ export function GenieChat({
         </div>
       )}
 
+      {/* Quick actions */}
+      <div className="flex gap-2 overflow-x-auto border-t border-indigo-100 px-3 pt-2.5 pb-1">
+        {QUICK_ACTIONS.map(({ label, prompt, Icon, color }) => (
+          <button
+            key={label}
+            type="button"
+            disabled={isLoading}
+            onClick={() => {
+              if (label === "Clear cart") onPreviewUpdated(null);
+              handleSend(prompt);
+            }}
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3.5 py-2 text-sm font-semibold text-[#1F1A17] shadow-sm transition hover:-translate-y-0.5 hover:border-[#FFB400] hover:bg-amber-50 hover:shadow-md active:scale-95 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transform-none"
+          >
+            <Icon className={`h-4 w-4 ${color}`} />
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* Input */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           handleSend(input);
         }}
-        className="flex items-center gap-2 border-t border-indigo-100 p-3"
+        className="flex items-center gap-2 p-3 pt-2"
       >
         <button
           type="button"
@@ -482,11 +515,10 @@ export function GenieChat({
           type="button"
           onClick={toggleVoice}
           title="Voice input"
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition ${
-            listening
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition ${listening
               ? "border-rose-300 bg-rose-50 text-rose-600"
               : "border-purple-200 text-[#1a0b2e] hover:bg-purple-50"
-          }`}
+            }`}
         >
           {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
         </button>
