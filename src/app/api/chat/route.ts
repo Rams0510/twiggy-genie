@@ -9,6 +9,8 @@ import {
   type ChatMessageLike,
 } from "@/lib/services/confirmation-gate";
 import { buildSystemPrompt, repairToolCall } from "@/lib/services/genie-shared";
+import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
+import { clearCart } from "@/lib/services/commerce";
 
 export const maxDuration = 60;
 
@@ -21,6 +23,34 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json();
   const messages = (body.messages ?? []) as ChatMessageLike[];
+
+  // "clear my cart" is handled in code, without the AI
+  const lastUser = [...(body.messages ?? [])]
+    .reverse()
+    .find((m: { role?: string }) => m.role === "user");
+  const lastText: string =
+    lastUser?.parts
+      ?.map((p: { text?: string }) => p.text ?? "")
+      .join("") ??
+    lastUser?.content ??
+    "";
+
+  if (
+    /^\s*(please\s+)?(clear|empty|reset)\s+(my\s+|the\s+)?(live\s+)?cart(\s+(also|too|please))?\s*[.!]*\s*$/i.test(
+      lastText
+    )
+  ) {
+    await clearCart(user);
+    return createUIMessageStreamResponse({
+      stream: createUIMessageStream({
+        execute: ({ writer }) => {
+          writer.write({ type: "text-start", id: "clear" });
+          writer.write({ type: "text-delta", id: "clear", delta: "Your cart is now empty." });
+          writer.write({ type: "text-end", id: "clear" });
+        },
+      }),
+    });
+  }
 
   const origin = req.nextUrl.origin;
   const mcpClient = await createMCPClient({

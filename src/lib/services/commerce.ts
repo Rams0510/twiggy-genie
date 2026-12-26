@@ -277,10 +277,10 @@ export async function addToCart(user: AuthUser, rawInput: unknown) {
     input.request_budget !== undefined && cart?.requestBudget != null
       ? Math.min(user.budget, input.request_budget, cart.requestBudget)
       : input.request_budget !== undefined
-      ? Math.min(user.budget, input.request_budget)
-      : cart?.requestBudget != null
-      ? Math.min(user.budget, cart.requestBudget)
-      : user.budget;
+        ? Math.min(user.budget, input.request_budget)
+        : cart?.requestBudget != null
+          ? Math.min(user.budget, cart.requestBudget)
+          : user.budget;
 
   let currentCartTotal = 0;
   if (cart && cart.restaurantId === restaurant.id && !input.replace_cart) {
@@ -761,4 +761,22 @@ export async function cancelOrder(user: AuthUser, rawInput: unknown) {
     .where(eq(orders.id, order.id));
 
   return { order_id: order.id, status: "CANCELLED" as const };
+}
+export async function clearCart(user: AuthUser) {
+  const [cart] = await db
+    .select()
+    .from(carts)
+    .where(eq(carts.userId, user.id))
+    .limit(1);
+  if (!cart) return;
+  await db.delete(cartItems).where(eq(cartItems.cartId, cart.id));
+  await db
+    .update(carts)
+    .set({
+      restaurantId: null,
+      requestBudget: null,
+      requestMaxEta: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(carts.id, cart.id));
 }

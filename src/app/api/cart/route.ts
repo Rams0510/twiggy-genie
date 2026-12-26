@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, handleServiceError } from "@/lib/api-utils";
 import { addToCart, viewCart } from "@/lib/services/commerce";
 
+
 export async function GET(req: NextRequest) {
   const { user, errorResponse } = await requireAuth(req);
   if (errorResponse) return errorResponse;
