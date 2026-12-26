@@ -107,11 +107,11 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-md rounded-3xl border border-indigo-100 bg-white p-6 shadow-xl">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1e1b4b] text-[#f97316]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#231F1D] text-[#F4511E]">
             <Sparkles className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold text-[#1e1b4b]">
+            <h1 className="text-2xl font-extrabold text-[#231F1D]">
               Twiggy Genie
             </h1>
             <p className="text-sm text-indigo-900/60">
@@ -129,8 +129,8 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
             }}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-bold transition ${
               mode === "login"
-                ? "bg-[#1e1b4b] text-white"
-                : "text-[#1e1b4b]/70 hover:text-[#1e1b4b]"
+                ? "bg-[#231F1D] text-white"
+                : "text-[#231F1D]/70 hover:text-[#231F1D]"
             }`}
           >
             <LogIn className="h-4 w-4" /> Log in
@@ -143,8 +143,8 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
             }}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-bold transition ${
               mode === "signup"
-                ? "bg-[#1e1b4b] text-white"
-                : "text-[#1e1b4b]/70 hover:text-[#1e1b4b]"
+                ? "bg-[#231F1D] text-white"
+                : "text-[#231F1D]/70 hover:text-[#231F1D]"
             }`}
           >
             <UserPlus className="h-4 w-4" /> Sign up
@@ -164,7 +164,7 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-indigo-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#f97316]"
+            className="w-full rounded-xl border border-indigo-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#F4511E]"
           />
           <input
             type="password"
@@ -172,7 +172,7 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
             placeholder="Password (min 6 chars)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-indigo-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#f97316]"
+            className="w-full rounded-xl border border-indigo-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#F4511E]"
           />
 
           {mode === "signup" && (
@@ -183,7 +183,7 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
                 placeholder="Full Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-indigo-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#f97316]"
+                className="w-full rounded-xl border border-indigo-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#F4511E]"
               />
               <input
                 type="text"
@@ -191,13 +191,13 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
                 placeholder="Delivery Address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full rounded-xl border border-indigo-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#f97316]"
+                className="w-full rounded-xl border border-indigo-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#F4511E]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="rounded-xl border border-indigo-200 px-3 py-2.5 text-sm outline-none focus:border-[#f97316]"
+                  className="rounded-xl border border-indigo-200 px-3 py-2.5 text-sm outline-none focus:border-[#F4511E]"
                 >
                   {CITIES.map((c) => (
                     <option key={c} value={c}>
@@ -210,7 +210,7 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
                   onChange={(e) =>
                     setDiet(e.target.value as (typeof DIETS)[number])
                   }
-                  className="rounded-xl border border-indigo-200 px-3 py-2.5 text-sm outline-none focus:border-[#f97316]"
+                  className="rounded-xl border border-indigo-200 px-3 py-2.5 text-sm outline-none focus:border-[#F4511E]"
                 >
                   {DIETS.map((d) => (
                     <option key={d} value={d}>
@@ -225,7 +225,7 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
                   placeholder="Allergens (e.g. peanuts, dairy)"
                   value={allergens}
                   onChange={(e) => setAllergens(e.target.value)}
-                  className="rounded-xl border border-indigo-200 px-3 py-2.5 text-sm outline-none focus:border-[#f97316]"
+                  className="rounded-xl border border-indigo-200 px-3 py-2.5 text-sm outline-none focus:border-[#F4511E]"
                 />
                 <input
                   type="number"
@@ -233,7 +233,7 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
                   placeholder="Budget (₹)"
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
-                  className="rounded-xl border border-indigo-200 px-3 py-2.5 text-sm outline-none focus:border-[#f97316]"
+                  className="rounded-xl border border-indigo-200 px-3 py-2.5 text-sm outline-none focus:border-[#F4511E]"
                 />
               </div>
             </>
@@ -242,7 +242,7 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#f97316] py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-orange-600 disabled:opacity-50"
+            className="w-full rounded-xl bg-[#F4511E] py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-orange-600 disabled:opacity-50"
           >
             {loading
               ? "Please wait..."
@@ -269,7 +269,7 @@ export function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
               type="button"
               disabled={loading}
               onClick={() => handleDemoLogin("nonveg@twiggy.demo")}
-              className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-[#1e1b4b] transition hover:bg-indigo-100"
+              className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-[#231F1D] transition hover:bg-indigo-100"
             >
               Rohan (Non-Veg, Mumbai)
             </button>

@@ -30,6 +30,9 @@ const CUISINES = [
   "Desserts",
 ];
 
+const PHOTOS: Record<string, string> = {"biryani":"/images/biryani.jpg","chinese":"/images/chinese.jpg","desserts":"/images/desserts.jpg","healthy":"/images/healthy.jpg","italian":"/images/italian.jpg","north-indian":"/images/north-indian.jpg","seafood":"/images/seafood.jpg","south-indian":"/images/south-indian.jpg","street-food":"/images/street-food.jpg"};
+const photoFor = (c: string) => PHOTOS[c.toLowerCase().replace(/ /g, "-")];
+
 export function WelcomeDashboard({
   topRestaurants,
 }: {
@@ -48,7 +51,7 @@ export function WelcomeDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF8EC] text-[#1F1A17]">
+    <div className="min-h-screen bg-[#FFF9F2] text-[#1F1A17]">
       {/* Top Nav */}
       <header className="border-b border-amber-200/70 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
@@ -67,7 +70,7 @@ export function WelcomeDashboard({
             </Link>
             <Link
               href="/signup"
-              className="rounded-xl bg-[#D6134A] px-4 py-1.5 text-sm font-extrabold text-white hover:bg-[#b80f3e]"
+              className="rounded-xl bg-[#E8553E] px-4 py-1.5 text-sm font-extrabold text-white hover:bg-[#D9432A]"
             >
               Sign up
             </Link>
@@ -76,7 +79,7 @@ export function WelcomeDashboard({
       </header>
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-[#D6134A] via-[#b80f3e] to-[#1F1A17] px-4 py-14 text-[#FFF8EC]">
+      <section className="bg-gradient-to-br from-[#E8553E] via-[#D9432A] to-[#1F1A17] px-4 py-14 text-[#FFF9F2]">
         <div className="mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1F1A17]/40 px-3.5 py-1 text-xs font-bold text-[#FFB400]">
             <Mic className="h-3.5 w-3.5 text-[#12824C]" /> Voice &amp; Chat •
@@ -98,13 +101,13 @@ export function WelcomeDashboard({
             }}
             className="mx-auto mt-7 flex max-w-2xl items-center gap-2 rounded-2xl bg-white p-2 shadow-2xl"
           >
-            <Search className="ml-2 h-5 w-5 shrink-0 text-[#1a0b2e]/40" />
+            <Search className="ml-2 h-5 w-5 shrink-0 text-[#231F1D]/40" />
             <input
               type="text"
               value={craving}
               onChange={(e) => setCraving(e.target.value)}
               placeholder="e.g. Order something spicy under ₹300 that arrives in 30 minutes"
-              className="flex-1 bg-transparent px-2 py-2 text-sm text-[#1a0b2e] outline-none"
+              className="flex-1 bg-transparent px-2 py-2 text-sm text-[#231F1D] outline-none"
             />
             <button
               type="submit"
@@ -121,7 +124,7 @@ export function WelcomeDashboard({
                 key={chip}
                 type="button"
                 onClick={() => goToLoginWithCraving(chip)}
-                className="rounded-full border border-purple-400/30 bg-[#2d1649] px-3 py-1.5 text-xs font-semibold text-amber-100 transition hover:border-[#f59e0b]"
+                className="rounded-full border border-purple-400/30 bg-[#3A312D] px-3 py-1.5 text-xs font-semibold text-amber-100 transition hover:border-[#FF7A59]"
               >
                 {chip}
               </button>
@@ -139,8 +142,11 @@ export function WelcomeDashboard({
               key={c}
               type="button"
               onClick={() => goToLoginWithCraving(`Show me ${c} food`)}
-              className="rounded-2xl border border-purple-100 bg-white p-3 text-center text-xs font-extrabold text-[#1a0b2e] shadow-xs transition hover:border-[#f59e0b]"
+              className="rounded-2xl border border-purple-100 bg-white p-3 text-center text-xs font-extrabold text-[#231F1D] shadow-xs transition hover:border-[#FF7A59]"
             >
+              {photoFor(c) && (
+                <img src={photoFor(c)} alt="" loading="lazy" className="food-photo mb-2 aspect-square w-full rounded-xl object-cover" />
+              )}
               {c}
             </button>
           ))}
@@ -158,12 +164,15 @@ export function WelcomeDashboard({
               onClick={() =>
                 goToLoginWithCraving(`Show me the menu for ${r.name} (${r.id})`)
               }
-              className="flex flex-col justify-between rounded-2xl border border-purple-100 bg-white p-4 text-left shadow-xs transition hover:border-[#f59e0b]"
+              className="flex flex-col justify-between rounded-2xl border border-purple-100 bg-white p-4 text-left shadow-xs transition hover:border-[#FF7A59]"
             >
+              {photoFor(r.cuisine) && (
+                <img src={photoFor(r.cuisine)} alt="" loading="lazy" className="food-photo mb-3 h-40 w-full rounded-xl object-cover" />
+              )}
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-extrabold text-[#1a0b2e]">{r.name}</h3>
-                  <p className="text-xs text-[#1a0b2e]/60">
+                  <h3 className="font-extrabold text-[#231F1D]">{r.name}</h3>
+                  <p className="text-xs text-[#231F1D]/60">
                     {r.cuisine} • {r.city}
                   </p>
                 </div>
@@ -171,7 +180,7 @@ export function WelcomeDashboard({
                   <Star className="h-3 w-3 fill-current" /> {r.rating}
                 </span>
               </div>
-              <p className="mt-3 text-[11px] font-bold text-[#f59e0b]">
+              <p className="mt-3 text-[11px] font-bold text-[#FF7A59]">
                 {"₹".repeat(r.priceBand)} • Tap to order with Genie →
               </p>
             </button>
@@ -184,15 +193,15 @@ export function WelcomeDashboard({
         <div className="mx-auto max-w-6xl">
           <h2 className="text-center text-lg font-extrabold">How Genie Works</h2>
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-2xl bg-[#fefce8] p-5">
-              <p className="text-xs font-extrabold uppercase text-[#f59e0b]">
+            <div className="rounded-2xl bg-[#FFF9F2] p-5">
+              <p className="text-xs font-extrabold uppercase text-[#FF7A59]">
                 1. Ask or Speak
               </p>
               <p className="mt-1 text-sm font-bold">
                 Type or speak in English, Hindi, or Hinglish.
               </p>
             </div>
-            <div className="rounded-2xl bg-[#fefce8] p-5">
+            <div className="rounded-2xl bg-[#FFF9F2] p-5">
               <p className="text-xs font-extrabold uppercase text-[#10b981]">
                 2. Guardrails Check
               </p>
@@ -201,8 +210,8 @@ export function WelcomeDashboard({
                 Diet, allergens, budget &amp; ETA are enforced in code.
               </p>
             </div>
-            <div className="rounded-2xl bg-[#fefce8] p-5">
-              <p className="text-xs font-extrabold uppercase text-[#1a0b2e]">
+            <div className="rounded-2xl bg-[#FFF9F2] p-5">
+              <p className="text-xs font-extrabold uppercase text-[#231F1D]">
                 3. Preview &amp; Confirm
               </p>
               <p className="mt-1 text-sm font-bold">

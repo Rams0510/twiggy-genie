@@ -51,7 +51,7 @@ const EXAMPLE_REQUESTS = [
 ];
 
 const QUICK_ACTIONS = [
-  { label: "Something spicy", prompt: "Order something spicy", Icon: Flame, color: "text-[#D6134A]" },
+  { label: "Something spicy", prompt: "Order something spicy", Icon: Flame, color: "text-[#E8553E]" },
   { label: "Under ₹300", prompt: "Order something tasty under ₹300", Icon: Wallet, color: "text-[#12824C]" },
   { label: "In 30 mins", prompt: "Order something that arrives in 30 minutes", Icon: Timer, color: "text-blue-600" },
   { label: "Surprise me", prompt: "Surprise me with a top-rated dish within my budget", Icon: Dices, color: "text-purple-600" },
@@ -243,10 +243,10 @@ export function GenieChat({
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center py-8 text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1e1b4b] text-[#f97316] shadow-md">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#231F1D] text-[#F4511E] shadow-md">
               <Sparkles className="h-7 w-7" />
             </div>
-            <h2 className="text-xl font-extrabold text-[#1e1b4b]">
+            <h2 className="text-xl font-extrabold text-[#231F1D]">
               Hi {userName.split(" ")[0]}! I&apos;m Twiggy Genie
             </h2>
             <p className="mt-1 max-w-sm text-sm text-indigo-900/60">
@@ -258,7 +258,7 @@ export function GenieChat({
                 <button
                   key={req}
                   onClick={() => handleSend(req)}
-                  className="rounded-2xl border border-indigo-100 bg-amber-50/60 p-3 text-left text-xs font-bold text-[#1e1b4b] transition hover:border-[#f97316] hover:bg-amber-50"
+                  className="rounded-2xl border border-indigo-100 bg-amber-50/60 p-3 text-left text-xs font-bold text-[#231F1D] transition hover:border-[#F4511E] hover:bg-amber-50"
                 >
                   {req}
                 </button>
@@ -274,8 +274,8 @@ export function GenieChat({
             >
               <div
                 className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm ${m.role === "user"
-                  ? "bg-[#1e1b4b] text-white"
-                  : "bg-amber-50/70 text-[#1e1b4b]"
+                  ? "bg-[#231F1D] text-white"
+                  : "bg-amber-50/70 text-[#231F1D]"
                   }`}
               >
                 {/* Tool-call steps rendered ABOVE the text reply */}
@@ -307,7 +307,7 @@ export function GenieChat({
                               [key]: !prev[key],
                             }))
                           }
-                          className="flex items-center gap-1.5 rounded-xl border border-indigo-200/70 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900/70 hover:text-[#1e1b4b]"
+                          className="flex items-center gap-1.5 rounded-xl border border-indigo-200/70 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900/70 hover:text-[#231F1D]"
                         >
                           {isOpen ? (
                             <ChevronDown className="h-3.5 w-3.5" />
@@ -337,7 +337,7 @@ export function GenieChat({
                                   >
                                     <div>
                                       <div className="flex items-start justify-between gap-2">
-                                        <span className="text-xs font-extrabold text-[#1e1b4b]">
+                                        <span className="text-xs font-extrabold text-[#231F1D]">
                                           {String(d.name)}
                                         </span>
                                         <span
@@ -354,11 +354,11 @@ export function GenieChat({
                                         </p>
                                       )}
                                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-indigo-900/60">
-                                        <span className="font-bold text-[#1e1b4b]">
+                                        <span className="font-bold text-[#231F1D]">
                                           ₹{String(d.price)}
                                         </span>
                                         <span className="flex items-center gap-0.5">
-                                          <Flame className="h-3 w-3 text-[#f97316]" />
+                                          <Flame className="h-3 w-3 text-[#F4511E]" />
                                           {String(d.spice_level)}/5
                                         </span>
                                         <span>{String(d.eta_minutes ?? d.prep_minutes)}m</span>
@@ -376,7 +376,7 @@ export function GenieChat({
                                           `Add ${String(d.name)} (${String(d.id)}) to my cart`
                                         )
                                       }
-                                      className="mt-2 flex items-center justify-center gap-1 rounded-xl bg-[#f97316] py-1.5 text-xs font-bold text-white hover:bg-orange-600"
+                                      className="mt-2 flex items-center justify-center gap-1 rounded-xl bg-[#F4511E] py-1.5 text-xs font-bold text-white hover:bg-orange-600"
                                     >
                                       <Plus className="h-3.5 w-3.5" /> Add
                                     </button>
@@ -412,7 +412,7 @@ export function GenieChat({
 
         {isLoading && (
           <div className="flex items-center gap-2 text-xs font-bold text-indigo-900/50">
-            <Sparkles className="h-4 w-4 animate-pulse text-[#f97316]" />
+            <Sparkles className="h-4 w-4 animate-pulse text-[#F4511E]" />
             Genie is thinking...
           </div>
         )}
@@ -426,8 +426,8 @@ export function GenieChat({
 
       {/* Persistent Order Preview Card */}
       {pendingPreview && (
-        <div className="mx-3 mb-2 rounded-2xl border-2 border-[#f97316]/50 bg-amber-50/70 p-3">
-          <div className="flex items-center justify-between text-xs font-extrabold text-[#1e1b4b]">
+        <div className="mx-3 mb-2 rounded-2xl border-2 border-[#F4511E]/50 bg-amber-50/70 p-3">
+          <div className="flex items-center justify-between text-xs font-extrabold text-[#231F1D]">
             <span>
               Order Preview • Subtotal: ₹{pendingPreview.total_amount} • Delivery
               ETA: {pendingPreview.eta_minutes} mins (prep + travel)
@@ -459,7 +459,7 @@ export function GenieChat({
                 onPreviewUpdated(null);
                 handleSend("No, change it");
               }}
-              className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-indigo-200 bg-white py-1.5 text-xs font-bold text-[#1e1b4b] hover:bg-indigo-50"
+              className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-indigo-200 bg-white py-1.5 text-xs font-bold text-[#231F1D] hover:bg-indigo-50"
             >
               <X className="h-3.5 w-3.5" /> No, change it
             </button>
@@ -468,7 +468,7 @@ export function GenieChat({
       )}
 
       {voiceTranscript && (
-        <div className="mx-3 mb-1 flex items-center justify-between rounded-xl bg-purple-50 px-3 py-1 text-[11px] font-semibold text-[#1a0b2e]">
+        <div className="mx-3 mb-1 flex items-center justify-between rounded-xl bg-purple-50 px-3 py-1 text-[11px] font-semibold text-[#231F1D]">
           <span>Mic: {voiceTranscript}</span>
           <button type="button" onClick={() => setVoiceTranscript("")} className="text-purple-500">
             <X className="h-3 w-3" />
@@ -507,7 +507,7 @@ export function GenieChat({
           type="button"
           onClick={() => setVoiceLang((l) => (l === "en-IN" ? "hi-IN" : "en-IN"))}
           title="Switch voice language (English / Hindi)"
-          className="rounded-xl border border-purple-200 px-2 py-2 text-[11px] font-extrabold text-[#1a0b2e] hover:bg-purple-50"
+          className="rounded-xl border border-purple-200 px-2 py-2 text-[11px] font-extrabold text-[#231F1D] hover:bg-purple-50"
         >
           {voiceLang === "en-IN" ? "EN" : "HI"}
         </button>
@@ -517,7 +517,7 @@ export function GenieChat({
           title="Voice input"
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition ${listening
               ? "border-rose-300 bg-rose-50 text-rose-600"
-              : "border-purple-200 text-[#1a0b2e] hover:bg-purple-50"
+              : "border-purple-200 text-[#231F1D] hover:bg-purple-50"
             }`}
         >
           {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -531,7 +531,7 @@ export function GenieChat({
             }
           }}
           title={muted ? "Unmute spoken replies" : "Mute spoken replies"}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-purple-200 text-[#1a0b2e] hover:bg-purple-50"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-purple-200 text-[#231F1D] hover:bg-purple-50"
         >
           {muted ? <VolumeX className="h-4 w-4 text-rose-500" /> : <Volume2 className="h-4 w-4" />}
         </button>
@@ -540,12 +540,12 @@ export function GenieChat({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask Genie or tap the mic (English / Hindi / Hinglish)..."
-          className="flex-1 rounded-2xl border border-indigo-200 bg-amber-50/40 px-4 py-2.5 text-sm outline-none focus:border-[#f59e0b]"
+          className="flex-1 rounded-2xl border border-indigo-200 bg-amber-50/40 px-4 py-2.5 text-sm outline-none focus:border-[#FF7A59]"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
-          className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f97316] text-white transition hover:bg-orange-600 disabled:opacity-50"
+          className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F4511E] text-white transition hover:bg-orange-600 disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
         </button>

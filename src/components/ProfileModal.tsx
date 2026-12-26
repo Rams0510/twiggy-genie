@@ -70,7 +70,7 @@ export function ProfileModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-[#1e1b4b]">
+          <h2 className="text-lg font-extrabold text-[#231F1D]">
             Your Profile & Guardrails
           </h2>
           <button
@@ -97,7 +97,7 @@ export function ProfileModal({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#f97316]"
+              className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#F4511E]"
             />
           </div>
           <div>
@@ -109,7 +109,7 @@ export function ProfileModal({
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#f97316]"
+              className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#F4511E]"
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -120,7 +120,7 @@ export function ProfileModal({
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#f97316]"
+                className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#F4511E]"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -138,7 +138,7 @@ export function ProfileModal({
                 onChange={(e) =>
                   setDiet(e.target.value as (typeof DIETS)[number])
                 }
-                className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#f97316]"
+                className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#F4511E]"
               >
                 {DIETS.map((d) => (
                   <option key={d} value={d}>
@@ -158,7 +158,7 @@ export function ProfileModal({
                 placeholder="peanuts, dairy"
                 value={allergens}
                 onChange={(e) => setAllergens(e.target.value)}
-                className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#f97316]"
+                className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#F4511E]"
               />
             </div>
             <div>
@@ -170,14 +170,14 @@ export function ProfileModal({
                 min={50}
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
-                className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#f97316]"
+                className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-sm outline-none focus:border-[#F4511E]"
               />
             </div>
           </div>
           <button
             type="submit"
             disabled={saving}
-            className="mt-2 w-full rounded-xl bg-[#1e1b4b] py-2.5 text-sm font-extrabold text-white transition hover:bg-indigo-900 disabled:opacity-50"
+            className="mt-2 w-full rounded-xl bg-[#231F1D] py-2.5 text-sm font-extrabold text-white transition hover:bg-indigo-900 disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Profile"}
           </button>

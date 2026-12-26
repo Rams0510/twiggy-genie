@@ -56,7 +56,7 @@ export function CartAndTracker({
     total > budget
       ? "bg-[#f43f5e]"
       : pct >= 80
-      ? "bg-[#f97316]"
+      ? "bg-[#F4511E]"
       : "bg-[#10b981]";
 
   const currentIdx = activeOrder ? TIMELINE.indexOf(activeOrder.status) : -1;
@@ -67,11 +67,11 @@ export function CartAndTracker({
       <div className="rounded-3xl border border-indigo-100 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5 text-[#f97316]" />
-            <h3 className="font-extrabold text-[#1e1b4b]">Live Cart</h3>
+            <ShoppingBag className="h-5 w-5 text-[#F4511E]" />
+            <h3 className="font-extrabold text-[#231F1D]">Live Cart</h3>
           </div>
           {cart?.restaurant && (
-            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-[#1e1b4b]">
+            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-[#231F1D]">
               {cart.restaurant.name}
             </span>
           )}
@@ -83,7 +83,7 @@ export function CartAndTracker({
             <span className="text-indigo-900/70">Budget</span>
             <span
               className={
-                total > budget ? "text-[#f43f5e]" : "text-[#1e1b4b]"
+                total > budget ? "text-[#f43f5e]" : "text-[#231F1D]"
               }
             >
               ₹{total} / ₹{budget}
@@ -114,19 +114,19 @@ export function CartAndTracker({
                 className="flex items-center justify-between rounded-xl bg-amber-50/40 px-3 py-2 text-sm"
               >
                 <div className="min-w-0 flex-1 pr-2">
-                  <p className="truncate font-bold text-[#1e1b4b]">
+                  <p className="truncate font-bold text-[#231F1D]">
                     {item.name}
                   </p>
                   <p className="text-xs text-indigo-900/60">
                     ₹{item.unit_price} × {item.quantity}
                   </p>
                 </div>
-                <span className="font-extrabold text-[#1e1b4b]">
+                <span className="font-extrabold text-[#231F1D]">
                   ₹{item.line_total}
                 </span>
               </div>
             ))}
-            <div className="flex items-center justify-between border-t border-indigo-100 pt-2 text-sm font-extrabold text-[#1e1b4b]">
+            <div className="flex items-center justify-between border-t border-indigo-100 pt-2 text-sm font-extrabold text-[#231F1D]">
               <span>Total</span>
               <span>₹{total}</span>
             </div>
@@ -140,7 +140,7 @@ export function CartAndTracker({
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Clock className="h-5 w-5 text-[#10b981]" />
-              <h3 className="font-extrabold text-[#1e1b4b]">Order Status</h3>
+              <h3 className="font-extrabold text-[#231F1D]">Order Status</h3>
             </div>
             <button
               onClick={onRefreshOrder}
@@ -173,7 +173,7 @@ export function CartAndTracker({
                     />
                     <span
                       className={`text-xs font-bold ${
-                        done ? "text-[#1e1b4b]" : "text-indigo-900/40"
+                        done ? "text-[#231F1D]" : "text-indigo-900/40"
                       }`}
                     >
                       {step.replace(/_/g, " ")}

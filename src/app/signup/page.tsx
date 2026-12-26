@@ -66,9 +66,9 @@ function SignupForm() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       {/* Left: Midnight Food Bazaar */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-[#1a0b2e] p-12 text-amber-50 lg:flex">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-[#231F1D] p-12 text-amber-50 lg:flex">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f59e0b] text-[#1a0b2e]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FF7A59] text-[#231F1D]">
             <Sparkles className="h-6 w-6" />
           </div>
           <span className="text-2xl font-extrabold tracking-tight">
@@ -76,13 +76,13 @@ function SignupForm() {
           </span>
         </div>
         <div className="space-y-4">
-          <span className="inline-block rounded-full bg-[#2d1649] px-3 py-1 text-xs font-bold text-[#10b981]">
+          <span className="inline-block rounded-full bg-[#3A312D] px-3 py-1 text-xs font-bold text-[#10b981]">
             Your Guardrails, Enforced in Code
           </span>
           <h1 className="text-4xl font-extrabold leading-tight">
             Set your diet &amp; budget once.
             <br />
-            <span className="text-[#f59e0b]">Genie never forgets.</span>
+            <span className="text-[#FF7A59]">Genie never forgets.</span>
           </h1>
           <p className="max-w-md text-sm text-purple-200/80">
             Whether you&apos;re Jain, eggetarian, or peanut-free, our MCP
@@ -95,13 +95,13 @@ function SignupForm() {
       </div>
 
       {/* Right: Signup Form */}
-      <div className="flex items-center justify-center bg-[#fefce8] p-6">
+      <div className="flex items-center justify-center bg-[#FFF9F2] p-6">
         <div className="w-full max-w-md rounded-3xl border border-purple-100 bg-white p-8 shadow-xl">
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-2xl font-extrabold text-[#1a0b2e]">Sign up</h2>
+            <h2 className="text-2xl font-extrabold text-[#231F1D]">Sign up</h2>
             <Link
               href={nextQ ? `/login?q=${encodeURIComponent(nextQ)}` : "/login"}
-              className="text-xs font-bold text-[#f59e0b] hover:underline"
+              className="text-xs font-bold text-[#FF7A59] hover:underline"
             >
               Already have an account? →
             </Link>
@@ -115,7 +115,7 @@ function SignupForm() {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#1a0b2e]/70">
+              <label className="mb-1 block text-xs font-bold text-[#231F1D]/70">
                 Email
               </label>
               <input
@@ -124,13 +124,13 @@ function SignupForm() {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm outline-none focus:border-[#f59e0b]"
+                className="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm outline-none focus:border-[#FF7A59]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#1a0b2e]/70">
+              <label className="mb-1 block text-xs font-bold text-[#231F1D]/70">
                 Password{" "}
-                <span className="font-normal text-[#1a0b2e]/50">
+                <span className="font-normal text-[#231F1D]/50">
                   (minimum 6 characters)
                 </span>
               </label>
@@ -141,11 +141,11 @@ function SignupForm() {
                 placeholder="••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm outline-none focus:border-[#f59e0b]"
+                className="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm outline-none focus:border-[#FF7A59]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#1a0b2e]/70">
+              <label className="mb-1 block text-xs font-bold text-[#231F1D]/70">
                 Full Name
               </label>
               <input
@@ -154,11 +154,11 @@ function SignupForm() {
                 placeholder="Asha Sharma"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm outline-none focus:border-[#f59e0b]"
+                className="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm outline-none focus:border-[#FF7A59]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#1a0b2e]/70">
+              <label className="mb-1 block text-xs font-bold text-[#231F1D]/70">
                 Delivery Address
               </label>
               <input
@@ -167,18 +167,18 @@ function SignupForm() {
                 placeholder="12 MG Road, Indiranagar"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm outline-none focus:border-[#f59e0b]"
+                className="w-full rounded-xl border border-purple-200 px-3.5 py-2 text-sm outline-none focus:border-[#FF7A59]"
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#1a0b2e]/70">
+                <label className="mb-1 block text-xs font-bold text-[#231F1D]/70">
                   City
                 </label>
                 <select
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm outline-none focus:border-[#f59e0b]"
+                  className="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm outline-none focus:border-[#FF7A59]"
                 >
                   {CITIES.map((c) => (
                     <option key={c} value={c}>
@@ -188,7 +188,7 @@ function SignupForm() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#1a0b2e]/70">
+                <label className="mb-1 block text-xs font-bold text-[#231F1D]/70">
                   Diet
                 </label>
                 <select
@@ -196,7 +196,7 @@ function SignupForm() {
                   onChange={(e) =>
                     setDiet(e.target.value as (typeof DIETS)[number])
                   }
-                  className="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm outline-none focus:border-[#f59e0b]"
+                  className="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm outline-none focus:border-[#FF7A59]"
                 >
                   {DIETS.map((d) => (
                     <option key={d} value={d}>
@@ -208,7 +208,7 @@ function SignupForm() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#1a0b2e]/70">
+                <label className="mb-1 block text-xs font-bold text-[#231F1D]/70">
                   Allergens
                 </label>
                 <input
@@ -216,11 +216,11 @@ function SignupForm() {
                   placeholder="peanuts, dairy"
                   value={allergens}
                   onChange={(e) => setAllergens(e.target.value)}
-                  className="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm outline-none focus:border-[#f59e0b]"
+                  className="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm outline-none focus:border-[#FF7A59]"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#1a0b2e]/70">
+                <label className="mb-1 block text-xs font-bold text-[#231F1D]/70">
                   Budget (₹)
                 </label>
                 <input
@@ -228,14 +228,14 @@ function SignupForm() {
                   min={50}
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
-                  className="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm outline-none focus:border-[#f59e0b]"
+                  className="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm outline-none focus:border-[#FF7A59]"
                 />
               </div>
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#f59e0b] py-2.5 text-sm font-extrabold text-[#1a0b2e] transition hover:bg-amber-400 disabled:opacity-50"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF7A59] py-2.5 text-sm font-extrabold text-[#231F1D] transition hover:bg-amber-400 disabled:opacity-50"
             >
               <UserPlus className="h-4 w-4" />
               {loading ? "Creating account..." : "Create Account"}
@@ -250,7 +250,7 @@ function SignupForm() {
 
 export default function SignupPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#1a0b2e]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#231F1D]" />}>
       <SignupForm />
     </Suspense>
   );
