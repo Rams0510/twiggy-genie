@@ -128,7 +128,23 @@ export function GenieChat({
   const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
   const [listening, setListening] = useState(false);
   const [voiceLang, setVoiceLang] = useState<"en-IN" | "hi-IN">("en-IN");
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true); // speaker is off until the user turns it on
+  const speakRef = useRef(false);
+
+  // Stop speaking when muted, on logout (chat closes) and on page reload
+  useEffect(() => {
+    speakRef.current = !muted;
+    const stop = () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    };
+    if (muted) stop();
+    window.addEventListener("pagehide", stop);
+    return () => {
+      speakRef.current = false;
+      window.removeEventListener("pagehide", stop);
+      stop();
+    };
+  }, [muted]);
   const [voiceTranscript, setVoiceTranscript] = useState("");
   const sentInitialRef = useRef(false);
 
@@ -170,7 +186,7 @@ export function GenieChat({
           }
         }
       }
-      if (!muted && replyText.trim() && typeof window !== "undefined" && "speechSynthesis" in window) {
+      if (speakRef.current && replyText.trim() && typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(replyText.trim().slice(0, 300));
         utter.lang = voiceLang;
