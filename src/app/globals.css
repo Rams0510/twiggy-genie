@@ -269,7 +269,7 @@ header+section {
 }
 
 
-/* Fix welcome page description alignment */
+/* Fix welcome page description alignment
 .hero-copy p {
   text-align: left !important;
   margin-left: 0 !important;
@@ -280,11 +280,25 @@ header+section {
   line-height: 1.5;
 }
 
-/* Mobile alignment */
+Mobile alignment
 @media (max-width: 768px) {
   .hero-copy p {
     text-align: center !important;
     align-self: center;
     margin-inline: auto !important;
   }
+} */
+/* welcome alignment and phone layout */
+.hero-copy p { margin-left: auto !important; margin-right: auto !important; text-align: center; }
+@media (min-width: 1024px) {
+  .hero-copy p { margin-left: 0 !important; text-align: left; }
+}
+.hero-copy input { min-width: 0; }
+@media (max-width: 640px) {
+  html { font-size: 16px; }
+  .brand-nav a { white-space: nowrap; padding-left: .75rem; padding-right: .75rem; }
+  .wordmark { font-size: 1.15rem; white-space: nowrap; }
+  .hero-copy form { flex-wrap: wrap; }
+  .hero-copy form input { flex: 1 1 60%; }
+  .hero-copy form button { width: 100%; justify-content: center; }
 }
