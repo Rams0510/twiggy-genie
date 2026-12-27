@@ -14,6 +14,7 @@ import {
   WelcomeDashboard,
   type PublicRestaurant,
 } from "@/components/WelcomeDashboard";
+import { SidebarPanels } from "@/components/SidebarPanels";
 
 export function HomeClient({
   topRestaurants,
@@ -232,6 +233,12 @@ export function HomeClient({
             }
             onCancelOrder={handleCancelOrder}
           />
+          <SidebarPanels
+            token={token}
+            user={user}
+            refreshKey={(activeOrder?.order_id ?? "") + (activeOrder?.status ?? "")}
+            onEdit={() => { setMobileCartOpen(false); setShowProfile(true); }}
+          />
         </aside>
       </main>
 
@@ -257,6 +264,12 @@ export function HomeClient({
                 activeOrder && fetchOrder(token, activeOrder.order_id)
               }
               onCancelOrder={handleCancelOrder}
+            />
+            <SidebarPanels
+              token={token}
+              user={user}
+              refreshKey={(activeOrder?.order_id ?? "") + (activeOrder?.status ?? "")}
+              onEdit={() => { setMobileCartOpen(false); setShowProfile(true); }}
             />
           </div>
         </div>
