@@ -97,7 +97,7 @@ export function HomeClient({
           localStorage.removeItem("twiggy_token");
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [fetchCart]);
 
   function handleLogout() {
@@ -135,19 +135,6 @@ export function HomeClient({
             <h1 className="text-base font-extrabold text-[#1F1A17]">
               Twiggy Genie
             </h1>
-            <p className="hidden text-xs text-[#231F1D]/60 sm:block">
-              {user.city} • <span className="uppercase">{user.diet}</span> •
-              Allergens:{" "}
-              {user.allergens.length > 0 ? user.allergens.join(", ") : "none"} •
-              Profile Budget: ₹{user.budget}
-              {cart &&
-                cart.effective_budget !== undefined &&
-                cart.effective_budget < user.budget && (
-                  <span className="ml-1 font-bold text-[#FF7A59]">
-                    • Order Cap: ₹{cart.effective_budget}
-                  </span>
-                )}
-            </p>
           </div>
         </div>
 
