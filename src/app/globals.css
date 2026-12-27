@@ -302,3 +302,20 @@ Mobile alignment
   .hero-copy form input { flex: 1 1 60%; }
   .hero-copy form button { width: 100%; justify-content: center; }
 }
+
+/* logged-in page on phones and tablets */
+.h-screen { height: 100dvh; }
+.h-screen main > div { min-width: 0; }
+.h-screen form input { flex: 1 1 0%; min-width: 0; }
+@media (max-width: 1023px) {
+  .h-screen > header { flex-wrap: wrap; row-gap: .5rem; padding-left: .75rem; padding-right: .75rem; }
+  .h-screen > header h1 { white-space: nowrap; }
+  .h-screen > header > nav { order: 3; width: 100%; margin: 0; justify-content: center; }
+  .h-screen > header > nav > * { white-space: nowrap; }
+  .h-screen > main { padding: .5rem; }
+}
+@media (max-width: 640px) {
+  .h-screen form { gap: .35rem; padding-left: .5rem; padding-right: .5rem; }
+  .h-screen form button { flex-shrink: 0; padding-left: .6rem; padding-right: .6rem; }
+  .h-screen footer { font-size: .65rem; line-height: 1.3; }
+}
