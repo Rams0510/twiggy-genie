@@ -1,4 +1,5 @@
 "use client";
+import { SiteNotice } from "@/components/SiteNotice";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -51,15 +52,13 @@ export function WelcomeDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF9F2] text-[#1F1A17]">
+    <div className="welcome min-h-screen bg-[#FFF9F2] text-[#1F1A17]">
       {/* Top Nav */}
-      <header className="border-b border-amber-200/70 bg-white/95 backdrop-blur">
+      <header className="brand-nav border-b border-amber-200/70 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <img src="/logo.svg" alt="Twiggy Genie" className="h-9 w-9 rounded-xl" />
-            <span className="text-lg font-extrabold tracking-tight text-[#1F1A17]">
-              Twiggy Genie
-            </span>
+            <img src="/logo.svg" alt="" className="h-12 w-12" />
+            <span className="wordmark">Twiggy <em>Genie</em></span>
           </div>
           <div className="flex items-center gap-2">
             <Link
@@ -79,14 +78,15 @@ export function WelcomeDashboard({
       </header>
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-[#E8553E] via-[#D9432A] to-[#1F1A17] px-4 py-14 text-[#FFF9F2]">
-        <div className="mx-auto max-w-4xl text-center">
+      <section className="hero-cinema px-4 py-16 text-[#FFF7EA]">
+        <div className="hero-copy mx-auto max-w-6xl">
+          <img src="/mascot.svg" alt="" className="mascot" />
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1F1A17]/40 px-3.5 py-1 text-xs font-bold text-[#FFB400]">
             <Mic className="h-3.5 w-3.5 text-[#12824C]" /> Voice &amp; Chat •
             Powered by MCP
           </span>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
-            What are you craving tonight?
+            What are you <span>craving</span> tonight?
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-purple-200/80">
             Tell Genie your budget, spice level, and delivery time. Diet,
@@ -221,6 +221,7 @@ export function WelcomeDashboard({
           </div>
         </div>
       </section>
+      <SiteNotice />
     </div>
   );
 }

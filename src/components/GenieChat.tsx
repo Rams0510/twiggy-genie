@@ -1,4 +1,5 @@
 "use client";
+import { SiteNotice } from "@/components/SiteNotice";
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useChat } from "@ai-sdk/react";
@@ -209,7 +210,12 @@ export function GenieChat({
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(replyText.trim().slice(0, 300));
         utter.lang = voiceLang;
-        window.speechSynthesis.speak(utter);
+        // Chrome can drop speech that starts right after cancel()
+        setTimeout(() => {
+          if (!speakRef.current) return;
+          window.speechSynthesis.resume();
+          window.speechSynthesis.speak(utter);
+        }, 150);
       }
       onCartOrOrderUpdated(placedOrderId, hadPreviewInTurn);
     },
@@ -226,6 +232,7 @@ export function GenieChat({
   }, [initialPrompt, isLoading, sendMessage, onInitialPromptConsumed]);
 
   function toggleVoice() {
+    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
     if (typeof window === "undefined") return;
     const SpeechRec =
       (window as unknown as Record<string, unknown>).SpeechRecognition ||
@@ -268,6 +275,7 @@ export function GenieChat({
   function handleSend(text: string) {
     const trimmed = text.trim();
     if (!trimmed || isLoading) return;
+    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
     setInput("");
     sendMessage({ text: trimmed });
   }
@@ -596,6 +604,7 @@ export function GenieChat({
           <Send className="h-4 w-4" />
         </button>
       </form>
+      <SiteNotice compact />
     </div>
   );
 }
