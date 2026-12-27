@@ -319,3 +319,7 @@ Mobile alignment
   .h-screen form button { flex-shrink: 0; padding-left: .6rem; padding-right: .6rem; }
   .h-screen footer { font-size: .65rem; line-height: 1.3; }
 }
+
+/* less space above the mascot */
+.hero-cinema.hero-cinema { padding-top: 1.25rem !important; min-height: 0; }
+.mascot { margin-bottom: .5rem; }
