@@ -19,6 +19,7 @@ export default function Explore() {
   const [price, setPrice] = useState("");
   const [spice, setSpice] = useState("");
   const [note, setNote] = useState("");
+  const [available, setAvailable] = useState<string[]>([]);
 
   const api = useCallback(async (url: string, body?: object) => {
     const res = await fetch(url, {
@@ -37,6 +38,13 @@ export default function Explore() {
     if (t) setToken(t);
     else window.location.href = "/login";
   }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    api("/api/restaurants?limit=50")
+      .then((d) => setAvailable(d.restaurants.map((r: Row) => r.cuisine)))
+      .catch((e) => setNote(e.message));
+  }, [token, api]);
 
   useEffect(() => {
     if (!token) return;
@@ -102,7 +110,7 @@ export default function Explore() {
       {!open ? (
         <>
           <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-            {CUISINES.map((c) => (
+            {CUISINES.filter((c) => c === "All" || available.includes(c)).map((c) => (
               <button key={c} type="button" onClick={() => setCuisine(c)} className={"shrink-0 rounded-full px-4 py-2 text-sm font-semibold " + (c === cuisine ? "bg-[#E8553E] text-white" : "border border-stone-200 bg-white")}>{c}</button>
             ))}
           </div>
