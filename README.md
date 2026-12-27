@@ -53,9 +53,15 @@ Returns `{"token": "..."}`, usable as `Authorization: Bearer <token>` on `/mcp` 
 - **MCP Server (M3)**: Stateless Streamable HTTP at `/mcp` with all 8 tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`).
 - **Genie Agent & UI (M4, G1)**: Streaming chat, expandable tool-call steps, dish cards, persistent order preview card, live cart + budget bar, order status timeline, mobile bottom sheet.
 - **Guardrails (M5)**: Diet (`veg`, `jain`, `eggetarian`, `nonveg`), normalized allergens, strict `min(user.budget, request_budget)`, per-dish & cart `max_eta_minutes`, 10-min single-use `confirmation_id`, `> ₹2,000` second confirmation, server-side confirmation gate, prompt-injection sanitization.
-- **Evals (M6)**: Throttled, resumable 25-intent end-to-end eval script (`scripts/eval.ts`).
+- **Evals (M6)**: Throttled, resumable 40-intent end-to-end eval script (`scripts/eval.ts`).
+- **Bonus**: Voice input and spoken replies (browser Web Speech API, English and Hindi; speaker off by default).
+- **Extras**: Public welcome page, Explore page with filters, order history, preferences panel, "Connect AI" page (`/connect`), New chat, clear cart, preview expiry countdown.
+- **Tests**: 20 tests passing (`npm test`).
 - **Known Limitations**:
   - Taxes and delivery fees are not modeled in the dataset, so `preview_order` reports the item subtotal and notes `"Taxes & delivery fees not returned by tool"`.
+  - Some requests (for example "something spicy") can add more than one dish. Check the preview before confirming.
+  - Voice support depends on the browser.
+  - The later UI features were added after the eval run and have no automated tests.
   - Free-tier LLM rate limits (Gemini/Groq) can occasionally slow down or throttle responses under heavy concurrent load.
 
 ## Eval Results (40 Intents)
@@ -69,11 +75,12 @@ Run via `npx tsx scripts/eval.ts` (results saved in `eval-results.json`):
   - **Task success**: 33 / 40 (82.5%)
   - **Constraint violations**: 1 (Intent #35: `"a vegetarian dinner without dairy under 350"` exceeded ₹350 in cart because `add_to_cart` previously only checked `effectiveBudget` at `place_order`)
   - **Actual cost**: ₹0 (free tier)
-- **7-intent targeted rerun (`eval-rerun.json`)**: `1 / 7` (`#35` passed, `0` violations).
-- **8-intent targeted rerun (`eval-rerun-2.json`)**: `2 / 7` (`#35` and `#37` passed, `#20` not run due to rate limit, `0` violations).
+- **7-intent targeted rerun (`eval-history/eval-rerun.json`)**: `1 / 7` (`#35` passed, `0` violations).
+- **8-intent targeted rerun (`eval-history/eval-rerun-2.json`)**: `2 / 7` (`#35` and `#37` passed, `#20` not run due to rate limit, `0` violations).
 - **#5 (`asks_again_above_2000`)**: Fixed in `addToCart` to return `projected_total`, `effective_budget`, and `requires_extra_confirmation: true` when rejected above ₹2,000 (not re-evaluated to save quota). Remaining failures (`#6, #15, #20, #29, #34`) are known limitations of single-turn `stepCountIs(8)` / free-tier rate limits.
 
 ## AI Usage Log
 
 - Built with Antigravity (Gemini) for architecture, Drizzle schema, service-layer guardrails, MCP server, Genie UI, and eval harness.
+- Used Claude for planning, writing prompts, debugging, and writing code for later features and fixes (Explore page, order history, Connect AI page, chat controls, voice fixes, visual design).
 - All business logic, guardrails, and tests were verified locally (`npm test`, `npm run build`) and against Neon Postgres + Vercel.
