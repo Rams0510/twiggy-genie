@@ -115,6 +115,25 @@ function parseToolOutput(part: Record<string, unknown>): Record<string, unknown>
   }
 }
 
+function PreviewTimer({ expiresAt, onReview }: { expiresAt?: string; onReview: () => void }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (!expiresAt) return null;
+  const left = Math.max(0, Math.floor((new Date(expiresAt).getTime() - now) / 1000));
+  return left > 0 ? (
+    <p className="mt-1 text-[11px] font-semibold text-stone-500">
+      Review expires in {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+    </p>
+  ) : (
+    <button type="button" onClick={onReview} className="mt-2 w-full rounded-xl bg-[#E8553E] py-2 text-xs font-bold text-white">
+      Review expired. Show a fresh one
+    </button>
+  );
+}
+
 export function GenieChat({
   token,
   userName,
@@ -159,7 +178,7 @@ export function GenieChat({
     [token]
   );
 
-  const { messages, sendMessage, status, error } = useChat({
+  const { messages, setMessages, sendMessage, status, error } = useChat({
     transport,
     onFinish: ({ message }) => {
       let placedOrderId: string | undefined;
@@ -294,7 +313,24 @@ export function GenieChat({
                   : "bg-amber-50/70 text-[#231F1D]"
                   }`}
               >
-                {/* Tool-call steps rendered ABOVE the text reply */}
+                {(() => {
+                  const steps = (m.parts ?? [])
+                    .map((p) => p as Record<string, unknown>)
+                    .filter((p) => String(p.type).startsWith("tool-") || p.type === "dynamic-tool")
+                    .map((p) => (p.toolName as string) || String(p.type).replace(/^tool-/, ""));
+                  return steps.length ? (
+                    <details className="my-1 text-xs text-stone-500">
+                      <summary className="cursor-pointer font-bold">
+                        {steps.length} {steps.length === 1 ? "step" : "steps"} · {TOOL_LABELS[steps[steps.length - 1]] ?? steps[steps.length - 1]}
+                      </summary>
+                      <ol className="ml-4 mt-1 list-decimal">
+                        {steps.map((n, i) => (
+                          <li key={i}>{TOOL_LABELS[n] ?? n} <code className="text-[10px]">{n}</code></li>
+                        ))}
+                      </ol>
+                    </details>
+                  ) : null;
+                })()}
                 {(m.parts ?? [])
                   .filter((rawPart) => {
                     const t = (rawPart as Record<string, unknown>).type;
@@ -315,32 +351,10 @@ export function GenieChat({
 
                     return (
                       <div key={key} className="my-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedTools((prev) => ({
-                              ...prev,
-                              [key]: !prev[key],
-                            }))
-                          }
-                          className="flex items-center gap-1.5 rounded-xl border border-indigo-200/70 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900/70 hover:text-[#231F1D]"
-                        >
-                          {isOpen ? (
-                            <ChevronDown className="h-3.5 w-3.5" />
-                          ) : (
-                            <ChevronRight className="h-3.5 w-3.5" />
-                          )}
-                          <span>{label}</span>
-                        </button>
-
-                        {isOpen && parsed && (
-                          <pre className="mt-1 max-h-40 overflow-auto rounded-xl bg-indigo-950 p-2 text-[11px] text-amber-100">
-                            {JSON.stringify(parsed, null, 2)}
-                          </pre>
-                        )}
 
                         {/* Dish Cards for get_menu */}
                         {toolName === "get_menu" &&
+                          !(m.parts ?? []).some((p) => JSON.stringify(p).includes("confirmation_id")) &&
                           parsed &&
                           Array.isArray(parsed.dishes) && (
                             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -458,6 +472,11 @@ export function GenieChat({
               High-value order (&gt; ₹2,000): please confirm explicitly.
             </p>
           )}
+          <PreviewTimer
+            key={(pendingPreview as { expires_at?: string }).expires_at ?? "none"}
+            expiresAt={(pendingPreview as { expires_at?: string }).expires_at}
+            onReview={() => { onPreviewUpdated(null); handleSend("Show me the order preview again"); }}
+          />
           <div className="mt-2 flex gap-2">
             <button
               type="button"
@@ -490,6 +509,17 @@ export function GenieChat({
             <X className="h-3 w-3" />
           </button>
         </div>
+      )}
+
+      {messages.length > 0 && (
+        <button
+          type="button"
+          disabled={isLoading}
+          onClick={() => { setMessages([]); onPreviewUpdated(null); }}
+          className="mx-3 mb-1 self-end rounded-full border border-stone-200 bg-white px-3 py-1 text-xs font-bold shadow-sm hover:bg-amber-50 disabled:opacity-50"
+        >
+          + New chat
+        </button>
       )}
 
       {/* Quick actions */}

@@ -154,6 +154,7 @@ export function HomeClient({
         <nav className="ml-3 mr-auto flex shrink-0 gap-1.5 text-sm font-bold">
           <span className="hidden rounded-full bg-[#E8553E] px-4 py-1.5 text-white sm:inline">Genie chat</span>
           <a href="/explore" className="rounded-full border border-stone-300 px-4 py-1.5 hover:bg-amber-50">Explore food</a>
+          <a href="/connect" className="rounded-full border border-stone-300 px-4 py-1.5 hover:bg-amber-50">Connect AI</a>
         </nav>
 
         <div className="flex items-center gap-2">
